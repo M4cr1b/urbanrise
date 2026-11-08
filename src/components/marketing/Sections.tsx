@@ -16,7 +16,6 @@ import {
 import { EcoBadge } from "@/components/ui/Badges";
 import { formatCedi, formatCediCompact, formatSqm } from "@/lib/format";
 import type { Property, NationalStats } from "@/lib/types";
-import landing from "./Landing.module.css";
 
 /* ---------------------------------------------------------------------------
    Hero copy — the left column of the landing stage.
@@ -24,20 +23,20 @@ import landing from "./Landing.module.css";
 
 export function HeroCopy({ children }: { children?: React.ReactNode }) {
   return (
-    <div className={landing.copy}>
-      <p className={`section-kicker ${landing.kicker}`}>A better way to find your place</p>
-      <h1 className={`hero-title font-headline text-primary ${landing.title}`}>
+    <div>
+      <p className="section-kicker">Find your place in Ghana</p>
+      <h1 className="hero-title mb-4 font-headline text-primary md:mb-5">
         <span className="hero-phrase">Live well.</span>{" "}
-        <span className={`hero-phrase hero-accent ${landing.accent}`}>Build green.</span>{" "}
+        <span className="hero-phrase hero-accent">Build green.</span>{" "}
         <span className="hero-phrase">Buy smart.</span>
       </h1>
-      <p className={`hero-description text-on-surface-variant ${landing.description}`}>
-        Discover homes across Ghana, local expertise and the insight
-        to make your next move with confidence.
+      <p className="hero-description mb-5 text-on-surface-variant md:mb-6">
+        Discover Ghana&apos;s most trusted, verified, and eco-rated homes.
+        Sustainable living starts with better data.
       </p>
-      <div className={`hero-trust text-on-surface-variant ${landing.trust}`}>
+      <div className="hero-trust mb-6 flex items-center gap-2 text-on-surface-variant">
         <ShieldCheck className="size-4 shrink-0 text-secondary" aria-hidden />
-        Property insight. Local expertise. Greener possibilities.
+        Every listing verified by GhIS-registered surveyors.
       </div>
       {children}
     </div>
