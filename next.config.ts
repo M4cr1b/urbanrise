@@ -1,6 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/api/valuation/*": [
+      "./docs/valuation-*.md",
+      "./data/valuation/source-manifest.json",
+      "./public/properties/gbawe-capital-valuation-2024/*.jpeg",
+    ],
+  },
+  outputFileTracingExcludes: {
+    "/api/valuation/*": ["./data/valuation/private/**/*"],
+  },
   redirects() {
     return [{
       source: "/property/adenta-villa-ernestdoyi",

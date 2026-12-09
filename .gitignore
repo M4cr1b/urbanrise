@@ -52,6 +52,8 @@ next-env.d.ts
 e2e-run.log
 dev*.log
 .shots/
+.tools/
+data/valuation/private/
 
 # Local property audit snapshots and database backups
 /reports/property-audit-11-36/

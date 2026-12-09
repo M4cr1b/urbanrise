@@ -3,9 +3,9 @@
 import Image from "next/image";
 
 import { useMemo, useState } from "react";
-import { Mail, Phone, ShieldCheck } from "lucide-react";
+import { FileBadge, Mail, Phone, ShieldCheck } from "lucide-react";
 import type { Discipline, Professional } from "@/lib/types";
-import { PRIMARY_REGION } from "@/lib/regions";
+import { matchesProfessionalFilters } from "@/lib/data/supplied-professionals";
 import { CollectionPanel, CollectionSearch, CollectionReset } from "./CollectionPanel";
 import styles from "./CollectionPanel.module.css";
 
@@ -42,22 +42,13 @@ export function ProfessionalsWorkspace({
 
   const results = useMemo(
     () =>
-      professionals.filter((p) => {
-        if (discipline !== "All" && p.discipline !== discipline) return false;
-        if (verifiedOnly && !p.verified) return false;
-        if (q) {
-          const hay =
-            `${p.name} ${p.firm} ${p.specialisms.join(" ")}`.toLowerCase();
-          if (!hay.includes(q.toLowerCase())) return false;
-        }
-        return true;
-      }),
+      professionals.filter((p) => matchesProfessionalFilters(p, { discipline, verifiedOnly, query: q })),
     [professionals, discipline, verifiedOnly, q],
   );
 
   return (
     <div className={styles.workspace}>
-      <CollectionPanel eyebrow="THE URBANRISE NETWORK" title={<>Find a <em>Professional</em></>} description={<>Connect with surveyors, valuers, lawyers, architects and engineers in {PRIMARY_REGION}.</>} count={results.length} countLabel="professionals">
+      <CollectionPanel eyebrow="THE URBANRISE NETWORK" title={<>Find a <em>Professional</em></>} description={<>Connect with surveyors, valuers, lawyers, architects and engineers.</>} count={results.length} countLabel="professionals">
         <div className={styles.controls}>
           <CollectionSearch label="Search professionals" placeholder="Name, firm or specialism…" value={q} onChange={setQ} />
           <label className={styles.verified}>
@@ -95,8 +86,10 @@ export function ProfessionalsWorkspace({
                       src={p.photoUrl}
                       alt={`${p.name}, ${p.discipline}`}
                       fill
+                      quality={90}
                       sizes="96px"
                       className="object-cover"
+                      style={p.membership?.provenance === "supplied-document" ? { objectPosition: "center 25%" } : undefined}
                       onError={() =>
                         setBrokenPhotos((prev) => new Set(prev).add(p.id))
                       }
@@ -122,9 +115,9 @@ export function ProfessionalsWorkspace({
                       <h2 className="wrap-anywhere font-headline text-xl font-semibold text-primary sm:text-headline-md">
                         {p.name}
                       </h2>
-                      <p className="wrap-anywhere font-data text-data-sm text-on-surface-variant">
+                      {p.firm && <p className="wrap-anywhere font-data text-data-sm text-on-surface-variant">
                         {p.firm}
-                      </p>
+                      </p>}
                     </div>
                     {p.verified && (
                       <span
@@ -135,20 +128,29 @@ export function ProfessionalsWorkspace({
                         Registered
                       </span>
                     )}
+                    {p.membership?.provenance === "supplied-document" && (
+                      <span className={styles.registration} title="Membership status transcribed from the supplied record; not independently verified by UrbanRise.">
+                        <FileBadge className="size-3.5 shrink-0" aria-hidden />
+                        {p.membership.status}
+                        <span className="sr-only">. Status supplied; not independently verified by UrbanRise.</span>
+                      </span>
+                    )}
                   </div>
 
                   <p className="mt-2 font-data text-data-sm font-medium text-on-surface">
                     {p.discipline}
                   </p>
-                  <p className="wrap-anywhere font-data text-data-sm text-on-surface-variant">
-                    {p.yearsExperience} years · {p.licenceNo}
-                  </p>
+                  {(p.yearsExperience !== null || p.licenceNo) && <p className="wrap-anywhere font-data text-data-sm text-on-surface-variant">
+                    {[p.yearsExperience !== null ? `${p.yearsExperience} ${p.membership ? "years of experience" : "years"}` : "", p.licenceNo].filter(Boolean).join(" · ")}
+                  </p>}
                 </div>
               </div>
 
               <div className={styles.professionalBody}>
 
-              <ul className={styles.specialisms}>
+              {p.bio && <p className="mb-4 text-on-surface-variant">{p.bio}</p>}
+
+              {p.specialisms.length > 0 && <ul className={styles.specialisms}>
                 {p.specialisms.map((s) => (
                   <li
                     key={s}
@@ -156,7 +158,7 @@ export function ProfessionalsWorkspace({
                     {s}
                   </li>
                 ))}
-              </ul>
+              </ul>}
 
               <div className={styles.contactLinks}>
                 <a
@@ -164,15 +166,16 @@ export function ProfessionalsWorkspace({
                   className="flex items-center gap-1.5 text-primary hover:underline"
                 >
                   <Phone className="size-3.5" aria-hidden />
-                  {p.phone}
+                  {p.phoneDisplay ?? p.phone}
                 </a>
-                <a
+                {p.email && <a
                   href={`mailto:${p.email}`}
+                  aria-label={`Email ${p.name} at ${p.email}`}
                   className="flex items-center gap-1.5 text-primary hover:underline"
                 >
                   <Mail className="size-3.5" aria-hidden />
                   Email
-                </a>
+                </a>}
                 </div>
               </div>
             </li>

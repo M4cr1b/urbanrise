@@ -1,6 +1,8 @@
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import * as seed from "./seed-source";
 import * as live from "./supabase-source";
+import type { ProfessionalFilters } from "./contract";
+import { mergeSuppliedProfessionals } from "./supplied-professionals";
 
 /**
  * The data-access seam.
@@ -28,7 +30,11 @@ export const getPropertyIds = source.getPropertyIds;
 export const getSubjectProperty = source.getSubjectProperty;
 export const getComparables = source.getComparables;
 
-export const getProfessionals = source.getProfessionals;
+export async function getProfessionals(filters: ProfessionalFilters = {}) {
+  // Apply directory filters after merging, including for members whose region
+  // has not been supplied. Existing providers keep their regional data scope.
+  return mergeSuppliedProfessionals(await source.getProfessionals(), filters);
+}
 
 export const getLocalityMarket = source.getLocalityMarket;
 export const getLocalityMarkets = source.getLocalityMarkets;
