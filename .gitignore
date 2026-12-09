@@ -58,3 +58,7 @@ data/valuation/private/
 # Local property audit snapshots and database backups
 /reports/property-audit-11-36/
 /release/property-corrections-11-36.*
+
+# Supabase CLI local cache
+supabase/.temp/
+*.log
