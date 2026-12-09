@@ -183,18 +183,29 @@ export type Discipline =
 export interface Professional {
   id: string;
   name: string;
-  firm: string;
+  /** Null when an organisation has not been supplied. */
+  firm: string | null;
   discipline: Discipline;
   /** Professional body registration number. */
   licenceNo: string;
-  region: Region;
+  region: Region | null;
   verified: boolean;
-  yearsExperience: number;
+  /** A qualification year does not establish a duration of professional experience. */
+  yearsExperience: number | null;
+  /** Short professional background or additional role supplied for the profile. */
+  bio?: string;
   specialisms: string[];
   phone: string;
+  /** Optional local presentation of the same documented callable number. */
+  phoneDisplay?: string;
   email: string;
   /** Profile photograph served from /public. */
   photoUrl: string | null;
+  /** Supplied membership evidence is distinct from independent platform verification. */
+  membership?: {
+    status: string;
+    provenance: "supplied-document";
+  };
 }
 
 export type MaterialCategory =

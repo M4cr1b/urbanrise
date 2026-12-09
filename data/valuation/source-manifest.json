@@ -1,0 +1,82 @@
+{
+  "id": "gbawe-capital-valuation-2024",
+  "source": {
+    "filename": "Capital Valuation Report -Sample.pdf",
+    "sha256": "bc2d8d5f0e361b3ec0149c08035d3796b70900ce98a8b29673e59398c8a03585",
+    "pdfPageCount": 17,
+    "originalLocation": "C:/Users/Admin/Desktop/AVM DATA/Capital Valuation Report -Sample.pdf",
+    "privateCopy": "data/valuation/private/capital-gbawe-2024-source.pdf",
+    "confidential": true,
+    "publicPdfUrl": null,
+    "note": "The source report contains confidentiality and reproduction restrictions. Its PDF, title documents and floor plan are retained privately and are not served as public assets."
+  },
+  "photographs": {
+    "scope": "Subject property only. No photographs of comparable properties C1, C2 or C3 were supplied in the report.",
+    "sourcePlatformWatermarks": "none",
+    "coverSelection": {
+      "sourceFilename": "front-exterior.jpeg",
+      "originalUrl": "/properties/gbawe-capital-valuation-2024/01.jpeg",
+      "displayUrl": "/property-photos/gbawe-capital-valuation-2024/01-urbanrise.webp",
+      "reason": "Visually reviewed front exterior of the subject building; selected explicitly as the cover."
+    },
+    "galleryRegistry": "data/property-photo-galleries/gbawe-capital-valuation-2024.json",
+    "originalGalleryUrls": [
+      "/properties/gbawe-capital-valuation-2024/01.jpeg",
+      "/properties/gbawe-capital-valuation-2024/02.jpeg"
+    ],
+    "items": [
+      {
+        "role": "front-exterior",
+        "sourcePdfPage": 8,
+        "sourceImageObject": 69,
+        "extractedFilename": "page-08-image-69.jpeg",
+        "nativeFilename": "front-exterior.jpeg",
+        "width": 737,
+        "height": 523,
+        "nativeSha256": "bbe52def59a257e71c8b3f5e752f5446b86143252794dd371a246f52f33403f3",
+        "originalUrl": "/properties/gbawe-capital-valuation-2024/01.jpeg",
+        "displayUrl": "/property-photos/gbawe-capital-valuation-2024/01-urbanrise.webp",
+        "displaySha256": "08cd488237c4476a63b3aedd78b02f2e746a069633f08063096967f459093d3d",
+        "maskPath": "data/property-watermark-masks/gbawe-capital-valuation-2024/01.png",
+        "maskSha256": "2490f4cb4411fd1f9e904de3ac5108e699aad992a361294266a67bacebaf586d",
+        "changedPixelsOutsideCaptionMask": 0
+      },
+      {
+        "role": "side-exterior",
+        "sourcePdfPage": 8,
+        "sourceImageObject": 70,
+        "extractedFilename": "page-08-image-70.jpeg",
+        "nativeFilename": "side-exterior.jpeg",
+        "width": 737,
+        "height": 516,
+        "nativeSha256": "dd6040a221b2d891b8e26eac94482a35181e1e27ec1f5100db639b6acf8d115c",
+        "originalUrl": "/properties/gbawe-capital-valuation-2024/02.jpeg",
+        "displayUrl": "/property-photos/gbawe-capital-valuation-2024/02-urbanrise.webp",
+        "displaySha256": "fec02795a9fadc0c9bd7f0699adb3d4787db4c393d57e8a3aaacb4566bdb8be6",
+        "maskPath": "data/property-watermark-masks/gbawe-capital-valuation-2024/02.png",
+        "maskSha256": "c1b8cd8287a36f700fdcd345337b9fbcefc9a47278833755914c34da79249189",
+        "changedPixelsOutsideCaptionMask": 0
+      }
+    ],
+    "preparation": {
+      "planPath": "data/valuation/photo-plan.json",
+      "workflow": "docs/adding-property-photos.md",
+      "reviewFingerprint": "f3b79f23eaeadae907503bdf092fb667fb857c62075bc96410bd2f8ad8557368",
+      "reviewedAtFullNativeResolution": true,
+      "caption": "POSTED ON URBAN RISE",
+      "captionY": 0.78,
+      "displayEncoding": "lossless WebP",
+      "resized": false,
+      "generativeEdits": false,
+      "originalBytesPreserved": true,
+      "qualityLimitation": "Source photographs are 737 pixels wide. Native pixels are preserved without upscaling, invented detail or changes to the building and its surroundings. Photographs alone do not verify accommodation, floor area or transaction evidence."
+    }
+  },
+  "privateFloorPlan": {
+    "path": "data/valuation/private/floor-plan.png",
+    "sourcePdfPage": 16,
+    "sourceImageObject": 131,
+    "sha256": "842975e2c03291e502570af9b6f34194b5d4a0782d49691d6bce3e6e6bd132be",
+    "publicUrl": null
+  }
+}

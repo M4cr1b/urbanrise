@@ -9,6 +9,8 @@
     "photos:prepare": "node scripts/prepare-property-photos.mjs",
     "photos:check": "node scripts/check-property-photo-policy.mjs",
     "photos:test": "node --test scripts/tests/property-photo-workflow.test.mjs",
+    "valuation:test": "node scripts/test-valuation.cjs",
+    "valuation:documents": "node scripts/generate-valuation-documents.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -28,6 +30,7 @@
     "@supabase/supabase-js": "^2.111.0",
     "lucide-react": "^1.28.0",
     "next": "16.2.12",
+    "pdf-lib": "^1.17.1",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },

@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-11-09T15:11:09.581Z",
+  "status": "Historical draft working papers; not professional certification",
+  "files": [
+    {
+      "filename": "reference.pdf",
+      "bytes": 398529,
+      "pages": 22,
+      "sha256": "81aeb3a6e8dd6bf9159875b122a8bfc93420e197d56b75dad614a3662a799740"
+    },
+    {
+      "filename": "methodology.pdf",
+      "bytes": 61311,
+      "pages": 17,
+      "sha256": "d6ebfbe39ef1e4c0a674822e887adc03b656d43bd8f2479196c38580fbe87f96"
+    },
+    {
+      "filename": "assessment.pdf",
+      "bytes": 29259,
+      "pages": 9,
+      "sha256": "fcc2343ea875a3cc24ac3ad97a74930ce1ab30ea2158dd13f99e91d4dbb61685"
+    },
+    {
+      "filename": "../../docs/valuation-model-literature-and-methodology.md",
+      "bytes": 35544,
+      "sha256": "1869c481cbe067b2b3afe51de74c5ec141ed4af465c1e7ba5d80951020242976"
+    },
+    {
+      "filename": "../../docs/valuation-source-assessment.md",
+      "bytes": 12596,
+      "sha256": "47b50f5da31916638a08da135a94be2bcb93177dc724c33983dac64bce1dd76d"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "gbawe-capital-valuation-2024",
+  "sourceDirectory": "../../.shots/valuation-source/photographs",
+  "sourcePlatformWatermarks": "none",
+  "exterior": "front-exterior.jpeg",
+  "photos": [
+    { "file": "front-exterior.jpeg" },
+    { "file": "side-exterior.jpeg" }
+  ]
+}

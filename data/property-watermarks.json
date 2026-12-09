@@ -2,7 +2,7 @@
   "version": 1,
   "caption": "POSTED ON URBAN RISE",
   "method": "Local masked editing; no generative photo changes",
-  "editedPhotographs": 554,
+  "editedPhotographs": 556,
   "images": {
     "/properties/achimota-acp-duplex-kingscity/01.webp": {
       "url": "/property-photos/achimota-acp-duplex-kingscity/01-urbanrise.webp",
@@ -14520,6 +14520,40 @@
       "fontSize": 52,
       "brand": {
         "method": "reviewed-platform-replacement"
+      }
+    },
+    "/properties/gbawe-capital-valuation-2024/01.jpeg": {
+      "url": "/property-photos/gbawe-capital-valuation-2024/01-urbanrise.webp",
+      "mask": "data/property-watermark-masks/gbawe-capital-valuation-2024/01.png",
+      "sourceSha256": "bbe52def59a257e71c8b3f5e752f5446b86143252794dd371a246f52f33403f3",
+      "sha256": "08cd488237c4476a63b3aedd78b02f2e746a069633f08063096967f459093d3d",
+      "maskSha256": "2490f4cb4411fd1f9e904de3ac5108e699aad992a361294266a67bacebaf586d",
+      "width": 737,
+      "height": 523,
+      "changedPixels": 2907,
+      "maskPixels": 2942,
+      "changedOutsideMask": 0,
+      "fontSize": 27,
+      "brand": {
+        "method": "new-transparent-caption",
+        "captionY": 0.78
+      }
+    },
+    "/properties/gbawe-capital-valuation-2024/02.jpeg": {
+      "url": "/property-photos/gbawe-capital-valuation-2024/02-urbanrise.webp",
+      "mask": "data/property-watermark-masks/gbawe-capital-valuation-2024/02.png",
+      "sourceSha256": "dd6040a221b2d891b8e26eac94482a35181e1e27ec1f5100db639b6acf8d115c",
+      "sha256": "fec02795a9fadc0c9bd7f0699adb3d4787db4c393d57e8a3aaacb4566bdb8be6",
+      "maskSha256": "c1b8cd8287a36f700fdcd345337b9fbcefc9a47278833755914c34da79249189",
+      "width": 737,
+      "height": 516,
+      "changedPixels": 2907,
+      "maskPixels": 2942,
+      "changedOutsideMask": 0,
+      "fontSize": 27,
+      "brand": {
+        "method": "new-transparent-caption",
+        "captionY": 0.78
       }
     }
   },
