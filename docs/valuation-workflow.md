@@ -1,6 +1,21 @@
-# Using the report-based valuation workspace
+# Valuation studio (Greater Accra)
 
-The imported reference case is `gbawe-capital-2024`. Open `/comparables` for the property hub: it contains the one added Gbawe subject from Mustapha Okyere's report. Search by address, digital address or valuer, review the photographs and details, or open the valuation. The displayed source opinion and date come from the report, independently of any browser draft. C1–C3 remain supporting evidence inside that valuation and are not hub property records. This import is separate from the public property-listing catalogue and is available without a Supabase connection. It does not create a new property advertisement or claim a completed sale of the subject.
+`/comparables` is the valuation studio hub. **New valuation** (`/comparables/new`) records any Greater Accra subject; each case opens at `/comparables/<case-id>?stage=…` and follows the six-stage flow: Comparables → Basket → Analysis → Rationale → Valuation → Submit. The built-in `gbawe-2024` case reuses the Gbawe report subject with its three reported sales pre-selected.
+
+- **Evidence pool:** the three reported Gbawe sales plus every live listing (asking prices). Listings are built by `src/lib/valuation/studio/pool.ts`. Facts an advert does not state stay `null`; the model withholds that adjustment and lowers comparability instead of guessing. Finish quality is inferred from advertised fittings and always labelled "(inferred)".
+- **Locations:** `src/lib/valuation/studio/localities.ts` maps 57 Greater Accra neighbourhoods to approximate centres, six market classes (Prime → Peri-urban), a 1–5 reputation score and flood exposure, with distance to the nearer business hub (Accra CBD or Airport City). These are working classifications, not official land-value zones; edit the table when local evidence improves.
+- **Adjustments:** `src/lib/valuation/studio/model.ts` suggests 23 additive percentage adjustments in five groups (transaction, location, legal & tenure, physical, services & amenities). Every factor's method is shown in the interface and the PDF. Valuers can override any cell; each overridden comparable needs a 20-character reason before export.
+- **Comparability and weighting:** each comparable scores 0–100 as an importance-weighted geometric mean of group similarities (location 35, physical 25, legal 15, transaction 15, services 10 by default, adjustable under *Assumptions & importance*). Reconciliation defaults to weights proportional to the squared score, with asking prices at 80% of a sale's weight; equal or manual weights are available.
+- **Checks and confidence:** at least three usable comparables (blocking), plus review flags for no reported sale, evidence beyond 10 km or 24 months, adjustments above 15% net / 25% gross, a spread above 15% and an unbracketed value. Confidence is High only with ≥3 comparables, ≥1 reported sale, ≤10% spread and ≤25% mean gross adjustment.
+- **Export:** `POST /api/valuation/studio-report` rebuilds the pool on the server, re-sanitises the case and decisions (`validate.ts`), recalculates, and refuses incomplete submissions. Client totals are never accepted. The PDF includes market and forced sale values, evidence, the adjustment schedule, checks, rationale and methods.
+
+Cases and drafts live in browser storage (`urbanrise.studio.*`); export a working copy to keep a record. Current listings are blocked as evidence for valuation dates more than a year in the past. With the default assumptions the studio values the Gbawe subject at GHS 1,222,000, against the report's GHS 1,212,000.
+
+Run `npm run valuation:test` (includes `scripts/test-valuation-studio.cjs`) and `npx playwright test e2e/valuation-studio.spec.ts`.
+
+## Source reconstruction workspace
+
+The unchanged reconstruction remains at `/comparables?stage=…`, linked from the studio hub and from the Gbawe case details. The imported reference case is `gbawe-capital-2024`. Open `/comparables` for the property hub: it contains the one added Gbawe subject from Mustapha Okyere's report. Search by address, digital address or valuer, review the photographs and details, or open the valuation. The displayed source opinion and date come from the report, independently of any browser draft. C1–C3 remain supporting evidence inside that valuation and are not hub property records. This import is separate from the public property-listing catalogue and is available without a Supabase connection. It does not create a new property advertisement or claim a completed sale of the subject.
 
 ## Working through a valuation
 
