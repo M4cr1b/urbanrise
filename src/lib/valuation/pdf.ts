@@ -22,7 +22,7 @@ const H = 841.89;
 const M = 48;
 const CW = W - M * 2;
 const BOTTOM = 69;
-const C = {
+export const C = {
   green: rgb(0.035, 0.23, 0.16), ink: rgb(0.11, 0.19, 0.15),
   muted: rgb(0.37, 0.43, 0.39), gold: rgb(0.63, 0.50, 0.29),
   cream: rgb(0.98, 0.98, 0.95), line: rgb(0.82, 0.86, 0.81),
@@ -92,7 +92,7 @@ export function validateReportSubmission(value: unknown): ReviewSubmission {
 }
 
 type Fonts = { body: PDFFont; bold: PDFFont; italic: PDFFont };
-class Paper {
+export class Paper {
   pdf: PDFDocument;
   fonts: Fonts;
   page!: PDFPage;
@@ -237,7 +237,7 @@ class Paper {
   }
 }
 
-async function paper(title: string, status: string) {
+export async function paper(title: string, status: string) {
   const pdf = await PDFDocument.create();
   pdf.setTitle(title); pdf.setAuthor("UrbanRise"); pdf.setSubject("Historical valuation evidence and transparent methodology"); pdf.setCreator("UrbanRise valuation working papers");
   const fonts = { body: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold), italic: await pdf.embedFont(StandardFonts.TimesRomanItalic) };

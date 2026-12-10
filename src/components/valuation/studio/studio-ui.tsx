@@ -1,0 +1,49 @@
+import { TIERS, getLocality } from "@/lib/valuation/studio/localities";
+import type { EvidenceKind, StudioResult } from "@/lib/valuation/studio/types";
+import styles from "./Studio.module.css";
+
+export const pctText = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(1).replace(/\.0$/, "")}%`;
+
+export function compactMoney(value: number | null) {
+  if (value === null || !Number.isFinite(value)) return "—";
+  if (Math.abs(value) >= 1_000_000) return `GHS ${(value / 1_000_000).toFixed(2)}M`;
+  if (Math.abs(value) >= 1_000) return `GHS ${Math.round(value / 1_000)}K`;
+  return `GHS ${Math.round(value)}`;
+}
+
+export function distanceText(km: number | null, sameLocality: boolean) {
+  if (km === null) return "Distance unknown";
+  if (sameLocality && km < 1.5) return "Same area";
+  return km > 10 ? "> 10 km" : `${km.toFixed(1)} km`;
+}
+
+export function Pct({ value, quiet = false }: { value: number; quiet?: boolean }) {
+  return <span className={styles.pct} data-sign={value > 0 ? "up" : value < 0 ? "down" : "zero"} data-quiet={quiet || undefined}>{value === 0 ? "0%" : pctText(value)}</span>;
+}
+
+export function EvidenceBadge({ kind }: { kind: EvidenceKind }) {
+  const label = kind === "reported-sale" ? "Reported sale" : kind === "asking" ? "Asking price" : "Subject";
+  return <span className={styles.evidenceBadge} data-kind={kind}>{label}</span>;
+}
+
+export function TierBadge({ localityId }: { localityId: string | null }) {
+  const locality = getLocality(localityId);
+  if (!locality) return <span className={styles.tierBadge} data-tier="0">Unmapped</span>;
+  return <span className={styles.tierBadge} data-tier={locality.tier} title={TIERS[locality.tier].description}>{TIERS[locality.tier].short}</span>;
+}
+
+/** Linear 0–100 meter; colour bands match the checks. */
+export function ComparabilityMeter({ value, compact = false }: { value: number; compact?: boolean }) {
+  const band = value >= 75 ? "strong" : value >= 55 ? "fair" : "weak";
+  return (
+    <span className={styles.meter} data-band={band} data-compact={compact || undefined} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-label={`Comparability ${value} out of 100`}>
+      <span className={styles.meterTrack}><span style={{ width: `${value}%` }} /></span>
+      <strong>{value}</strong>
+    </span>
+  );
+}
+
+export function ConfidenceBadge({ confidence }: { confidence: StudioResult["confidence"] }) {
+  if (!confidence) return <span className={styles.confidence} data-level="none">Not assessed</span>;
+  return <span className={styles.confidence} data-level={confidence}>{confidence[0].toUpperCase() + confidence.slice(1)} confidence</span>;
+}

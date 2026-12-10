@@ -39,7 +39,7 @@ async function openStage(page: Page, stage = "comparables") {
 
 async function openHub(page: Page) {
   await page.goto("/comparables");
-  await expect(page.getByRole("heading", { level: 1, name: "Comparable properties", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Value with evidence/ })).toBeVisible();
   await waitForWorkspace(page);
 }
 
@@ -79,65 +79,19 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
-test("property hub shows only the added subject and keeps its record and valuation accessible", async ({ page }) => {
+test("the studio hub keeps the source reconstruction reachable and returns to it", async ({ page }) => {
   test.setTimeout(60_000);
   await openHub(page);
-  const property = page.getByRole("article", { name: "Plot No. 4475, Block 2, Gbawe, Accra", exact: true });
-  await expect(page.getByRole("article")).toHaveCount(1);
-  await expect(property).toBeVisible();
-  await expect(property).toContainText("GHS 1,212,000");
-  await expect(property).toContainText("Mustapha Okyere");
-  await expect(property).toContainText(/27 Sept? 2024/);
-  await expect(page.getByRole("table")).toHaveCount(0);
-  await expect(page.getByRole("article", { name: /\bC[123]\b|Topbase|Ridgeway|Faith Montessori/i })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Valuation workflow", includeHidden: true })).toBeHidden();
-  await expect(page.getByRole("link", { name: /^Basket/ })).toHaveCount(0);
-
-  const search = page.getByRole("textbox", { name: "Search added properties", exact: true });
-  for (const term of ["Mustapha", "GS-0234-9143"]) {
-    await search.fill(term);
-    await expect(property).toBeVisible();
-    await expect(page.getByRole("article")).toHaveCount(1);
-  }
-  await search.fill("Ridgeway");
-  await expect(page.getByRole("article")).toHaveCount(0);
-  await page.getByRole("button", { name: "Clear filters", exact: true }).click();
-  await expect(search).toHaveValue("");
-  await expect(property).toBeVisible();
-  const status = page.getByRole("combobox", { name: "Record status", exact: true });
-  await status.selectOption("sold");
-  await expect(page.getByRole("article")).toHaveCount(0);
-  await page.getByRole("button", { name: "Clear filters", exact: true }).click();
-  await expect(status).toHaveValue("all");
-  await expect(property).toBeVisible();
-  await status.selectOption("valued");
-  await expect(property).toBeVisible();
-
-  const photo = property.getByRole("button", { name: "View property photographs", exact: true });
-  await expectLoadedCover(photo.locator("img"));
-  await photo.click();
-  const photographs = page.getByRole("dialog", { name: "Property photographs", exact: true });
-  await expect(photographs).toBeVisible();
-  await expect(photographs.locator("img")).toHaveCount(2);
-  for (const filename of ["01.jpeg", "02.jpeg"]) {
-    await expect(photographs.locator(`a[href="/properties/gbawe-capital-valuation-2024/${filename}"]`).first()).toBeVisible();
-  }
-  await page.getByRole("button", { name: "Close property photographs", exact: true }).click();
-  await property.getByRole("button", { name: "Property details", exact: true }).click();
-  const details = page.getByRole("dialog", { name: "Property details", exact: true });
-  await expect(details).toBeVisible();
-  await expect(details).toContainText("Mustapha Okyere");
-  await expect(details.getByRole("link", { name: "Reference valuation PDF", exact: true })).toHaveAttribute("href", "/api/valuation/report");
-  await page.getByRole("button", { name: "Close property details", exact: true }).click();
-  const valuation = property.getByRole("link", { name: "Open valuation", exact: true });
-  await expect(valuation).toHaveAttribute("href", "/comparables?stage=valuation");
-  await valuation.click();
-  await expect(page).toHaveURL(/\/comparables\?stage=valuation$/);
+  const reconstruction = page.getByRole("link", { name: /^Gbawe source reconstruction/ });
+  await expect(reconstruction).toHaveAttribute("href", "/comparables?stage=comparables");
+  await reconstruction.click();
+  await expect(page).toHaveURL(/\/comparables\?stage=comparables$/);
+  await expect(comparison(page)).toBeVisible();
   const allProperties = page.getByRole("link", { name: "All properties", exact: true });
   await expect(allProperties).toHaveAttribute("href", "/comparables");
   await allProperties.click();
-  await expect(page.getByRole("heading", { level: 1, name: "Comparable properties", exact: true })).toBeVisible();
-  await expect(property).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Value with evidence/ })).toBeVisible();
 });
 
 test("comparison columns retain dated evidence, source parties and honest photographs", async ({ page }) => {
@@ -422,8 +376,7 @@ test("hub, comparison and analysis fit both appearances without page overflow", 
       }
       await expectNoPageOverflow(page);
       await openHub(page);
-      await expect(page.getByRole("article")).toHaveCount(1);
-      await expect(page.getByRole("button", { name: "View property photographs", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: /^Gbawe source reconstruction/ })).toBeVisible();
       await expectNoPageOverflow(page);
       await openStage(page, "analysis");
     }
