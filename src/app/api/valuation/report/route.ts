@@ -1,4 +1,5 @@
 import { generateReferenceReport, validateReportSubmission } from "@/lib/valuation/pdf";
+import { notFoundResponse, referenceToolsEnabled } from "@/lib/valuation/flags";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,11 +13,13 @@ const responseHeaders = {
 };
 
 export async function GET() {
+  if (!referenceToolsEnabled()) return notFoundResponse();
   const bytes = await generateReferenceReport();
   return new Response(new Uint8Array(bytes), { headers: responseHeaders });
 }
 
 export async function POST(request: Request) {
+  if (!referenceToolsEnabled()) return notFoundResponse();
   try {
     const origin = request.headers.get("origin");
     if (origin && origin !== new URL(request.url).origin) throw new Error("Report requests must originate from this website.");

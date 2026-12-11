@@ -37,12 +37,6 @@ async function openStage(page: Page, stage = "comparables") {
   await waitForWorkspace(page);
 }
 
-async function openHub(page: Page) {
-  await page.goto("/comparables");
-  await expect(page.getByRole("heading", { level: 1, name: /Value with evidence/ })).toBeVisible();
-  await waitForWorkspace(page);
-}
-
 async function waitForWorkspace(page: Page) {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.waitForFunction(() => {
@@ -75,23 +69,11 @@ async function pdfFromBytes(bytes: Uint8Array, minimumPages: number) {
   return pdf;
 }
 
+// The Gbawe source reconstruction is an internal tool, served only when explicitly enabled.
+test.skip(process.env.URBANRISE_REFERENCE_TOOLS !== "1", "Set URBANRISE_REFERENCE_TOOLS=1 to test the source reconstruction.");
+
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-});
-
-test("the studio hub keeps the source reconstruction reachable and returns to it", async ({ page }) => {
-  test.setTimeout(60_000);
-  await openHub(page);
-  await expect(page.getByRole("navigation", { name: "Valuation workflow", includeHidden: true })).toBeHidden();
-  const reconstruction = page.getByRole("link", { name: /^Gbawe source reconstruction/ });
-  await expect(reconstruction).toHaveAttribute("href", "/comparables?stage=comparables");
-  await reconstruction.click();
-  await expect(page).toHaveURL(/\/comparables\?stage=comparables$/);
-  await expect(comparison(page)).toBeVisible();
-  const allProperties = page.getByRole("link", { name: "All properties", exact: true });
-  await expect(allProperties).toHaveAttribute("href", "/comparables");
-  await allProperties.click();
-  await expect(page.getByRole("heading", { level: 1, name: /Value with evidence/ })).toBeVisible();
 });
 
 test("comparison columns retain dated evidence, source parties and honest photographs", async ({ page }) => {
@@ -374,9 +356,6 @@ test("hub, comparison and analysis fit both appearances without page overflow", 
         await page.getByRole("combobox", { name: "Compare property", exact: true }).selectOption("C2");
         await expect(comparison(page).getByRole("columnheader", { name: /\bC2\b/ })).toBeVisible();
       }
-      await expectNoPageOverflow(page);
-      await openHub(page);
-      await expect(page.getByRole("link", { name: /^Gbawe source reconstruction/ })).toBeVisible();
       await expectNoPageOverflow(page);
       await openStage(page, "analysis");
     }

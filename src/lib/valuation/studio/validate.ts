@@ -1,6 +1,7 @@
 import { DEFAULT_ASSUMPTIONS, FACTOR_IDS, OVERRIDE_LIMIT } from "./model";
 import { DIGITAL_ADDRESS, getLocality } from "./localities";
-import type { StudioCase, StudioDraft, StudioProperty, FactorGroup } from "./types";
+import { PHOTO_CATEGORIES } from "./types";
+import type { StudioCase, StudioDraft, StudioProperty, FactorGroup, PhotoCategory, ReportPhoto } from "./types";
 
 /**
  * Strict normalisers for anything that crosses a trust boundary: browser
@@ -45,7 +46,7 @@ export function sanitizeSubject(value: unknown): StudioProperty | null {
     condition: oneOf(value.condition, ["new", "excellent", "good", "fair", "poor", "uncompleted", "unknown"] as const, "unknown"),
     specification: oneOf(value.specification, ["basic", "standard", "high", "luxury", "unknown"] as const, "unknown"),
     specificationInferred: false,
-    furnishing: oneOf(value.furnishing, ["unfurnished", "semi", "furnished", "unknown"] as const, "unfurnished"),
+    furnishing: oneOf(value.furnishing, ["unfurnished", "semi", "furnished", "unknown"] as const, "unknown"),
     tenure: oneOf(value.tenure, ["leasehold", "freehold", "customary", "unknown"] as const, "unknown"),
     leaseYearsRemaining: num(value.leaseYearsRemaining, 1, LIMITS.lease),
     title: oneOf(value.title, ["land-title-certificate", "registered-deed", "indenture", "allocation", "unknown"] as const, "unknown"),
@@ -66,6 +67,25 @@ export function sanitizeSubject(value: unknown): StudioProperty | null {
     href: null,
     note: text(value.note, 1200) || null,
   };
+}
+
+export const PHOTO_LIMITS = { count: 12, reportBytes: 400_000 } as const;
+
+/**
+ * Report photographs: JPEG only (checked by magic bytes), bounded in number and size.
+ * Anything malformed is dropped rather than failing the whole report.
+ */
+export function sanitizeReportPhotos(value: unknown): { photo: ReportPhoto; bytes: Uint8Array }[] {
+  if (!Array.isArray(value)) return [];
+  const out: { photo: ReportPhoto; bytes: Uint8Array }[] = [];
+  for (const item of value.slice(0, PHOTO_LIMITS.count)) {
+    if (!isRecord(item) || typeof item.jpegBase64 !== "string" || item.jpegBase64.length > PHOTO_LIMITS.reportBytes * 1.4) continue;
+    let bytes: Uint8Array;
+    try { bytes = Uint8Array.from(Buffer.from(item.jpegBase64, "base64")); } catch { continue; }
+    if (bytes.length < 100 || bytes.length > PHOTO_LIMITS.reportBytes || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) continue;
+    out.push({ bytes, photo: { category: oneOf(item.category, PHOTO_CATEGORIES, "Other" as PhotoCategory), caption: text(item.caption, 140), cover: item.cover === true, jpegBase64: "" } });
+  }
+  return out;
 }
 
 export function sanitizeCase(value: unknown): StudioCase | null {

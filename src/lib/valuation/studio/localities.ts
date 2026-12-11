@@ -9,6 +9,14 @@
  * Why tiers matter: Accra prices are dominated by neighbourhood class. Hedonic
  * studies of Accra and urban Ghana find location to be the strongest determinant
  * of value, with services, road access and gated-estate status layered on top.
+ *
+ * Sources (checked Dec 2026): district names follow the 2018 split of Ga South
+ * into Weija-Gbawe Municipal and of Ledzokuku-Krowor into Ledzokuku (Teshie) and
+ * Krowor (Nungua); flood flags follow the Greater Accra REGSEC flood-watch list and
+ * Odaw-basin studies (Kaneshie, Adabraka, Alajo, Abelemkpe); the Prime class follows
+ * 2025-26 market reviews naming Cantonments, Airport Residential, Labone, Ridge and
+ * Roman Ridge as Accra's highest-priced areas. Reputation scores rank areas only
+ * within the same class.
  */
 
 export type MarketTier = 1 | 2 | 3 | 4 | 5 | 6;
@@ -28,12 +36,12 @@ export interface Locality {
 }
 
 export const TIERS: Record<MarketTier, { label: string; short: string; index: number; description: string }> = {
-  1: { label: "Prime", short: "Prime", index: 100, description: "Diplomatic and executive enclaves: Cantonments, Airport Residential, Ridge, Trasacco" },
-  2: { label: "Upper", short: "Upper", index: 74, description: "Established upper-income areas: East Legon, Labone, Dzorwulu, Roman Ridge" },
-  3: { label: "Upper-middle", short: "Upper-mid", index: 57, description: "Planned estates and maturing suburbs: Adjiringanor, Spintex, Achimota, McCarthy Hill" },
-  4: { label: "Middle", short: "Middle", index: 44, description: "Mature mixed areas: Adenta, Dansoman, Kwashieman, Adabraka, Gbawe" },
-  5: { label: "Emerging", short: "Emerging", index: 34, description: "Growth corridors with improving services: Oyarifa, Pokuase, East Legon Hills" },
-  6: { label: "Peri-urban", short: "Peri-urban", index: 26, description: "Outer fringe with limited services: Kasoa, Amasaman, Dodowa, Prampram" },
+  1: { label: "Prime", short: "Prime", index: 100, description: "Cantonments, Airport Residential, Ridge, Roman Ridge, Labone, Trasacco" },
+  2: { label: "Upper", short: "Upper", index: 74, description: "East Legon, Dzorwulu, Osu, West Legon" },
+  3: { label: "Upper-middle", short: "Upper-middle", index: 57, description: "Adjiringanor, Spintex, Achimota, McCarthy Hill, Abelemkpe" },
+  4: { label: "Middle", short: "Middle", index: 44, description: "Adenta, Dansoman, Kwashieman, Adabraka, Gbawe" },
+  5: { label: "Emerging", short: "Emerging", index: 34, description: "Oyarifa, Pokuase, East Legon Hills, Amrahia" },
+  6: { label: "Peri-urban", short: "Peri-urban", index: 26, description: "Kasoa, Amasaman, Dodowa, Prampram" },
 };
 
 /** Business hubs used for accessibility. Accra's demand is bi-polar: the old CBD and Airport City. */
@@ -51,24 +59,25 @@ export const LOCALITIES: Locality[] = [
   L("ridge", "Ridge", ["north ridge", "west ridge"], -0.1995, 5.5655, 1, 4, false, "Korle-Klottey"),
   L("roman-ridge", "Roman Ridge", [], -0.1950, 5.5960, 1, 4, false, "Ayawaso West"),
   L("trasacco", "Trasacco Valley", ["trasacco", "trassaco"], -0.1450, 5.6560, 1, 5, false, "Adentan"),
-  L("labone", "Labone", ["au village"], -0.1690, 5.5675, 2, 5, false, "La Dade Kotopon"),
+  L("labone", "Labone", ["au village"], -0.1690, 5.5675, 1, 4, false, "La Dade Kotopon"),
   L("east-legon", "East Legon", ["east-legon", "american house", "shiashie", "okponglo"], -0.1600, 5.6350, 2, 4, false, "Ayawaso West"),
   L("dzorwulu", "Dzorwulu", [], -0.2000, 5.6100, 2, 4, false, "Ayawaso West"),
   L("osu", "Osu", ["osu re", "danquah circle"], -0.1820, 5.5560, 2, 3, false, "Korle-Klottey"),
-  L("west-legon", "West Legon", ["legon"], -0.2010, 5.6550, 2, 3, false, "Ga East"),
-  L("abelemkpe", "Abelemkpe", ["abelenkpe"], -0.2120, 5.6100, 3, 4, false, "Ayawaso West"),
+  L("west-legon", "West Legon", [], -0.2010, 5.6550, 2, 3, false, "Ga East"),
+  L("abelemkpe", "Abelemkpe", ["abelenkpe"], -0.2120, 5.6100, 3, 4, true, "Ayawaso West"),
   L("adjiringanor", "Adjiringanor", ["adjiriganor", "adjiringano"], -0.1370, 5.6530, 3, 4, false, "La-Nkwantanang-Madina"),
   L("lakeside", "Lakeside Estate", ["lakeside", "ashaley botwe lakeside"], -0.1190, 5.6930, 3, 4, false, "Adentan"),
   L("spintex", "Spintex", ["baatsona", "spintex road"], -0.1180, 5.6300, 3, 3, true, "Ledzokuku"),
   L("achimota", "Achimota", ["tantra hills", "golf hills", "mile 7", "mill 7", "kingsby", "acp"], -0.2270, 5.6200, 3, 3, false, "Okaikwei North"),
   L("tesano", "Tesano", [], -0.2290, 5.6020, 3, 3, false, "Okaikwei North"),
-  L("mccarthy-hill", "McCarthy Hill", ["mccarthy"], -0.3090, 5.5640, 3, 4, false, "Ga South"),
+  L("mccarthy-hill", "McCarthy Hill", ["mccarthy"], -0.3090, 5.5640, 3, 4, false, "Weija-Gbawe"),
   L("sakumono", "Sakumono", ["sakumono estate"], -0.0510, 5.6160, 3, 3, true, "Tema West"),
   L("tema", "Tema", ["community 1", "community 6", "community 11", "community 18", "comm."], -0.0170, 5.6680, 3, 3, false, "Tema Metropolitan"),
   L("east-legon-hills", "East Legon Hills", ["legon hills"], -0.1050, 5.6950, 5, 4, false, "Adentan"),
   L("kanda", "Kanda", [], -0.2025, 5.5830, 4, 3, false, "Ayawaso Central"),
   L("asylum-down", "Asylum Down", [], -0.2060, 5.5690, 4, 3, false, "Korle-Klottey"),
   L("adabraka", "Adabraka", [], -0.2100, 5.5600, 4, 3, true, "Korle-Klottey"),
+  L("alajo", "Alajo", [], -0.2190, 5.5960, 4, 2, true, "Ayawaso East"),
   L("kokomlemle", "Kokomlemle", [], -0.2120, 5.5750, 4, 2, true, "Ayawaso Central"),
   L("kaneshie", "Kaneshie", [], -0.2380, 5.5650, 4, 2, true, "Okaikwei South"),
   L("dansoman", "Dansoman", [], -0.2650, 5.5470, 4, 3, true, "Ablekuma West"),
@@ -79,16 +88,17 @@ export const LOCALITIES: Locality[] = [
   L("dome", "Dome", [], -0.2350, 5.6500, 4, 3, false, "Ga East"),
   L("haatso", "Haatso", [], -0.2050, 5.6620, 4, 3, false, "Ga East"),
   L("madina", "Madina", [], -0.1650, 5.6720, 4, 2, false, "La-Nkwantanang-Madina"),
-  L("adenta", "Adenta", ["adentan", "sda", "ssnit", "adenta flats"], -0.1600, 5.7050, 4, 3, false, "Adentan"),
+  L("adenta", "Adenta", ["adentan", "adenta ssnit", "adenta flats"], -0.1600, 5.7050, 4, 3, false, "Adentan"),
   L("ashaley-botwe", "Ashaley Botwe", ["ashale botwe"], -0.1450, 5.6830, 4, 3, false, "Adentan"),
   L("la", "La", ["labadi"], -0.1500, 5.5600, 4, 2, true, "La Dade Kotopon"),
-  L("teshie", "Teshie", ["nungua"], -0.1000, 5.5850, 4, 2, true, "Ledzokuku"),
-  L("gbawe", "Gbawe", ["topbase", "top base"], -0.3012, 5.5718, 4, 3, false, "Ga South"),
-  L("mallam", "Mallam", [], -0.2850, 5.5700, 4, 2, true, "Ga South"),
-  L("weija", "Weija", [], -0.3330, 5.5600, 4, 3, true, "Ga South"),
+  L("teshie", "Teshie", [], -0.1000, 5.5850, 4, 2, true, "Ledzokuku"),
+  L("nungua", "Nungua", [], -0.0730, 5.6010, 4, 2, true, "Krowor"),
+  L("gbawe", "Gbawe", ["topbase", "top base"], -0.3012, 5.5718, 4, 3, false, "Weija-Gbawe"),
+  L("mallam", "Mallam", [], -0.2850, 5.5700, 4, 2, true, "Ablekuma North"),
+  L("weija", "Weija", [], -0.3330, 5.5600, 4, 3, true, "Weija-Gbawe"),
   L("kwabenya", "Kwabenya", ["atomic"], -0.2400, 5.6800, 5, 3, false, "Ga East"),
   L("taifa", "Taifa", [], -0.2480, 5.6630, 5, 2, false, "Ga East"),
-  L("ofankor", "Ofankor", [], -0.2600, 5.6800, 5, 2, false, "Ga West"),
+  L("ofankor", "Ofankor", [], -0.2600, 5.6800, 5, 2, false, "Ga North"),
   L("pokuase", "Pokuase", [], -0.2800, 5.6950, 5, 3, false, "Ga North"),
   L("oyarifa", "Oyarifa", [], -0.1820, 5.7480, 5, 3, false, "Adentan"),
   L("pantang", "Pantang", ["pantang hospital"], -0.1820, 5.7230, 5, 3, false, "La-Nkwantanang-Madina"),
@@ -99,7 +109,7 @@ export const LOCALITIES: Locality[] = [
   L("community-25", "Community 25", ["devtraco", "comm 25"], 0.0050, 5.7300, 5, 3, false, "Tema West"),
   L("oyibi", "Oyibi", [], -0.1200, 5.8000, 6, 3, false, "Kpone-Katamanso"),
   L("amasaman", "Amasaman", [], -0.3000, 5.7020, 6, 2, false, "Ga West"),
-  L("kasoa", "Kasoa", ["kasoa new market"], -0.4200, 5.5330, 6, 2, true, "Awutu Senya East"),
+  L("kasoa", "Kasoa", ["kasoa new market"], -0.4200, 5.5330, 6, 2, true, "Awutu Senya East (Central Region)"),
   L("dodowa", "Dodowa", [], -0.0980, 5.8830, 6, 2, false, "Shai-Osudoku"),
   L("prampram", "Prampram", [], 0.1100, 5.7100, 6, 3, false, "Ningo-Prampram"),
   L("afienya", "Afienya", [], 0.0000, 5.7900, 6, 2, false, "Kpone-Katamanso"),
@@ -128,8 +138,11 @@ export function matchLocality(address: string, district = ""): Locality | null {
   // the place named last: "Adenta – Oyarifa" or "East Legon – West Trasacco" end with the precise place.
   const specific = found.filter(match => !found.some(other => other !== match && other.start <= match.start && other.end >= match.end && other.end - other.start > match.end - match.start));
   if (specific.length) return specific.reduce((last, match) => match.start > last.start ? match : last).locality;
-  const districtText = district.toLowerCase();
-  return LOCALITIES.find(locality => districtText && locality.aliases.some(alias => districtText.includes(alias))) ?? null;
+  // District names are a weak fallback: whole words only, and never short names such as "La" or "Osu"
+  // that occur inside longer district names ("La Dade Kotopon", "Shai-Osudoku").
+  const districtText = clean(district);
+  if (!districtText.trim()) return null;
+  return LOCALITIES.find(locality => locality.aliases.some(alias => alias.length >= 5 && districtText.includes(clean(alias)))) ?? null;
 }
 
 const RADIANS = Math.PI / 180;

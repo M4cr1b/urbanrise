@@ -1,7 +1,7 @@
 import type { Property } from "@/lib/types";
 import { REFERENCE_CASE } from "../reference-case";
-import { getLocality, matchLocality } from "./localities";
-import type { BuildForm, Condition, Furnishing, Specification, StudioCase, StudioProperty } from "./types";
+import { distanceKm, getLocality, matchLocality } from "./localities";
+import type { BuildForm, Condition, Furnishing, Specification, StudioProperty } from "./types";
 
 /**
  * Builds the comparable pool from the two kinds of evidence available in Ghana:
@@ -10,7 +10,16 @@ import type { BuildForm, Condition, Furnishing, Specification, StudioCase, Studi
  * state stay `null`, so the model withholds those adjustments.
  */
 
-const has = (facilities: string[], ...needles: string[]) => facilities.some(item => needles.some(needle => item.toLowerCase().includes(needle)));
+/** Whole-word match, so "BBQ" is not boys' quarters and "Wallpaper" is not a perimeter wall. */
+const has = (facilities: string[], ...needles: string[]) => facilities.some(item => {
+  const text = ` ${item.toLowerCase().replace(/[^a-z0-9']+/g, " ")} `;
+  return needles.some(needle => text.includes(` ${needle} `));
+});
+
+/** Listing coordinates are trusted only near their stated neighbourhood; some database points are placeholders. */
+const TRUSTED_COORDS_KM = 2.5;
+
+const TITLE_FROM_STATUS = { Registered: "registered-deed", Pending: "indenture", Unregistered: "indenture", Unknown: "unknown" } as const;
 
 function formOf(property: Property): BuildForm {
   const style = property.style.toLowerCase();
@@ -42,8 +51,8 @@ function furnishingOf(value: string | undefined): Furnishing {
 
 /** Finish quality from advertised fittings. Always marked as inferred in the interface. */
 function specificationOf(property: Property, facilities: string[]): Specification {
-  const premium = ["pop ceiling", "chandelier", "fitted", "en suite", "en-suite", "air condition", "hot water", "dishwasher", "cctv", "swimming pool", "gym", "smoke detection", "wardrobe"]
-    .filter(needle => has(facilities, needle)).length;
+  const premium = [["pop ceiling"], ["chandelier"], ["fitted kitchen"], ["en suite", "en suite bathroom"], ["air conditioning", "air conditioners"], ["hot water"], ["dishwasher"], ["cctv"], ["swimming pool"], ["gym"], ["smoke detection"], ["wardrobe"]]
+    .filter(needles => has(facilities, ...needles)).length;
   if ((property.type === "Mansion" || property.type === "Villa") && (premium >= 7 || has(facilities, "swimming pool"))) return "luxury";
   if (premium >= 6) return "high";
   if (premium >= 2) return "standard";
@@ -58,39 +67,41 @@ function leaseYears(text: string | null | undefined): number | null {
 export function listingToComparable(property: Property): StudioProperty {
   const facilities = property.facilities ?? [];
   const locality = matchLocality(property.address, property.district);
-  const solar = property.greenFeatures.some(feature => feature.icon === "sun" || feature.icon === "battery-charging");
+  // Solar panels or batteries count as backup power; a solar water heater does not.
+  const solar = property.greenFeatures.some(feature => feature.icon === "battery-charging" || /solar (power|panel|pv|energy)/i.test(feature.label));
+  const own = property.coords && locality && distanceKm(property.coords, locality.coords) <= TRUSTED_COORDS_KM ? property.coords : null;
   return {
     id: `listing:${property.id}`,
     kind: "asking",
     address: property.address,
     localityId: locality?.id ?? null,
     digitalAddress: null,
-    coords: locality?.coords ?? null,
-    coordsApproximate: true,
+    coords: own ?? locality?.coords ?? null,
+    coordsApproximate: !own,
     typeLabel: property.type,
     form: formOf(property),
     storeys: property.storey === "Single Storey" ? 1 : property.storey === "Multi Storey" ? 2 : null,
     bedrooms: property.bedrooms,
     bathrooms: property.bathrooms ?? null,
     floorAreaSqm: property.floorAreaSqm && property.floorAreaSqm > 0 ? property.floorAreaSqm : null,
-    plotAreaSqm: null,
+    plotAreaSqm: property.plotAreaSqm && property.plotAreaSqm > 0 ? property.plotAreaSqm : null,
     condition: conditionOf(property.condition),
     specification: specificationOf(property, facilities),
     specificationInferred: true,
     furnishing: furnishingOf(property.furnishing),
     tenure: property.tenure.startsWith("Leasehold") ? "leasehold" : property.tenure === "Freehold" ? "freehold" : property.tenure === "Customary" ? "customary" : "unknown",
-    leaseYearsRemaining: leaseYears(property.remainingLeaseTerm),
-    title: "unknown",
+    leaseYearsRemaining: property.leaseYearsRemaining && property.leaseYearsRemaining > 0 ? property.leaseYearsRemaining : leaseYears(property.remainingLeaseTerm),
+    title: TITLE_FROM_STATUS[property.titleStatus ?? "Unknown"] ?? "unknown",
     road: "unknown",
-    reliableWater: has(facilities, "borehole", "water tank", "poly tank", "polytank") ? true : null,
-    powerBackup: has(facilities, "generator", "solar", "inverter") || solar ? true : null,
-    gated: has(facilities, "gated") ? true : null,
-    boysQuarters: has(facilities, "boys quarters", "boys' quarters", "bq") ? true : null,
+    reliableWater: has(facilities, "borehole", "water tank", "poly tank", "polytank", "reservoir") ? true : null,
+    powerBackup: has(facilities, "generator", "backup generator", "standby generator", "inverter", "solar power") || solar ? true : null,
+    gated: has(facilities, "gated community", "gated estate", "gated") ? true : null,
+    boysQuarters: has(facilities, "boys quarters", "boys' quarters", "bq", "outhouse") ? true : null,
     pool: has(facilities, "swimming pool", "pool") ? true : null,
-    perimeterWall: has(facilities, "wall", "fence") ? true : null,
+    perimeterWall: has(facilities, "walled", "wall and gate", "fenced", "perimeter wall", "fence wall") ? true : null,
     floodRisk: null,
     price: property.askingPrice,
-    priceDate: null,
+    priceDate: property.listedDate && property.listedDate.length === 10 ? property.listedDate : null,
     source: "UrbanRise listing",
     agent: property.agent?.name ?? null,
     verified: false,
@@ -102,7 +113,7 @@ export function listingToComparable(property: Property): StudioProperty {
 
 const gbawe = getLocality("gbawe");
 
-/** C1–C3 from the supplied Gbawe report, as reported sales. */
+/** Three agency-reported Gbawe sales (2022–23), presented as ordinary reported-sale evidence. */
 export const REPORTED_SALES: StudioProperty[] = REFERENCE_CASE.comparables.map(item => ({
   id: `sale:gbawe-${item.id}`,
   kind: "reported-sale",
@@ -119,8 +130,8 @@ export const REPORTED_SALES: StudioProperty[] = REFERENCE_CASE.comparables.map(i
   floorAreaSqm: item.floorAreaSqm,
   plotAreaSqm: item.plotAreaSqm,
   condition: "unknown",
-  specification: "standard",
-  specificationInferred: true,
+  specification: "unknown",
+  specificationInferred: false,
   furnishing: "unfurnished",
   tenure: "leasehold",
   leaseYearsRemaining: item.leaseYearsRemaining,
@@ -135,63 +146,13 @@ export const REPORTED_SALES: StudioProperty[] = REFERENCE_CASE.comparables.map(i
   floodRisk: null,
   price: item.price,
   priceDate: item.transactionDate,
-  source: item.source.label,
-  agent: "Pacific Real Estate Property Consult",
+  source: "Reported sale (agency)",
+  agent: null,
   verified: item.independentlyVerified,
   photos: [],
   href: null,
-  note: `${item.description} Source pp. ${item.source.pages.join(", ")}. No photographs were supplied.`,
+  note: item.description,
 }));
-
-const subject = REFERENCE_CASE.subject;
-export const REFERENCE_STUDIO_CASE: StudioCase = {
-  id: "gbawe-2024",
-  title: "Plot 4475, Block 2 · Gbawe",
-  createdAt: "2024-09-27T00:00:00.000Z",
-  valuationDate: REFERENCE_CASE.valuationDate,
-  purpose: REFERENCE_CASE.purpose,
-  client: REFERENCE_CASE.source.client,
-  builtIn: true,
-  subject: {
-    id: subject.id,
-    kind: "subject",
-    address: subject.address,
-    localityId: "gbawe",
-    digitalAddress: subject.digitalAddress,
-    coords: subject.coords,
-    coordsApproximate: false,
-    typeLabel: "House",
-    form: "detached",
-    storeys: 1,
-    bedrooms: subject.bedrooms,
-    bathrooms: subject.bathrooms,
-    floorAreaSqm: subject.floorAreaSqm,
-    plotAreaSqm: subject.plotAreaSqm,
-    condition: "excellent",
-    specification: "standard",
-    specificationInferred: false,
-    furnishing: "unfurnished",
-    tenure: "leasehold",
-    leaseYearsRemaining: subject.leaseYearsRemaining,
-    title: "registered-deed",
-    road: "unknown",
-    reliableWater: null,
-    powerBackup: null,
-    gated: false,
-    boysQuarters: null,
-    pool: false,
-    perimeterWall: true,
-    floodRisk: null,
-    price: null,
-    priceDate: null,
-    source: `Valuation report by ${REFERENCE_CASE.source.author}`,
-    agent: REFERENCE_CASE.source.author,
-    verified: false,
-    photos: subject.images.map(image => ({ src: image.src, alt: image.alt })),
-    href: null,
-    note: `${subject.storey}; ${subject.construction}. Title reported as ${subject.titleClaim}; ${subject.titleVerification.toLowerCase()}.`,
-  },
-};
 
 export function buildPool(listings: Property[]): StudioProperty[] {
   return [...REPORTED_SALES, ...listings.map(listingToComparable)];

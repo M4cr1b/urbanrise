@@ -18,7 +18,6 @@ function db() {
   return createStaticClient();
 }
 import type {
-  Comparable,
   EcoRating,
   GreenFeature,
   GreenMaterial,
@@ -59,6 +58,7 @@ const PROPERTY_SELECT = `
   type, style, storey, bedrooms, bathrooms, toilets, floor_area_sqm,
   asking_price, status, tenure, remaining_lease_terms, eco_rating,
   condition, summary, furnishing, facilities, self_contained,
+  lat, lng, plot_area_sqm, listed_date, title_status, lease_years_remaining,
   agents ( name, phone, secondary_phone ),
   property_media ( url, sort ),
   property_green_features ( label, icon )
@@ -99,6 +99,11 @@ function mapProperty(row: any): Property {
 
     tenure: row.tenure ?? "Unknown",
     remainingLeaseTerm: row.remaining_lease_terms ?? null,
+    coords: Number.isFinite(row.lng) && Number.isFinite(row.lat) ? [Number(row.lng), Number(row.lat)] : null,
+    plotAreaSqm: row.plot_area_sqm != null ? Number(row.plot_area_sqm) : null,
+    listedDate: typeof row.listed_date === "string" ? row.listed_date.slice(0, 10) : null,
+    titleStatus: row.title_status ?? "Unknown",
+    leaseYearsRemaining: Number.isFinite(row.lease_years_remaining) ? Number(row.lease_years_remaining) : null,
 
     condition: row.condition ?? undefined,
     ecoRating: (row.eco_rating ?? "D") as EcoRating,
@@ -225,25 +230,6 @@ export async function getPropertyIds(): Promise<string[]> {
   return [...new Set([...(data ?? []).map((r: { id: string }) => r.id), ...additions.map((property) => property.id)])];
 }
 
-
-/* --- Comparables -------------------------------------------------------- */
-
-/**
- * The subject under valuation.
- *
- * Until valuations are persisted per user there is no real "current case", so
- * this resolves the same designated record the seeded source uses — otherwise
- * a local demo and the deployed site would open on different subjects, which is
- * needlessly confusing. Falls back to the most recently listed verified
- * property if that record is absent from the database.
- */
-export async function getSubjectProperty(): Promise<Comparable | null> {
-  return null;
-}
-
-export async function getComparables(): Promise<Comparable[]> {
-  return [];
-}
 
 /* --- Professionals ------------------------------------------------------ */
 

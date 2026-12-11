@@ -115,6 +115,15 @@ export interface Property {
   tenure: Tenure;
   /** e.g. "Not specified", "Renewable". */
   remainingLeaseTerm?: string | null;
+  /** Unexpired lease in whole years, when recorded. */
+  leaseYearsRemaining?: number | null;
+  /** Lands Commission registration state, when recorded. */
+  titleStatus?: TitleStatus;
+  /** [lng, lat] of the listing itself, when geocoded. */
+  coords?: [number, number] | null;
+  plotAreaSqm?: number | null;
+  /** ISO date the listing was published. */
+  listedDate?: string | null;
 
   ecoRating: EcoRating;
   greenFeatures: GreenFeature[];

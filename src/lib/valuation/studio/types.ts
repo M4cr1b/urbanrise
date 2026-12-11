@@ -17,7 +17,17 @@ export type TenureKind = "leasehold" | "freehold" | "customary" | "unknown";
 export type TitleKind = "land-title-certificate" | "registered-deed" | "indenture" | "allocation" | "unknown";
 export type RoadAccess = "tarred" | "gravel" | "earth" | "unknown";
 
-export interface StudioPhoto { src: string; alt: string }
+export interface StudioPhoto { src: string; alt: string; category?: PhotoCategory; caption?: string }
+
+/** Report photograph categories, in the order a valuation report presents them. */
+export const PHOTO_CATEGORIES = [
+  "Front elevation", "Side elevation", "Rear elevation", "Approach & road", "Compound & external works",
+  "Living area", "Kitchen", "Bedroom", "Bathroom", "Other",
+] as const;
+export type PhotoCategory = (typeof PHOTO_CATEGORIES)[number];
+
+/** A subject photograph as sent with a report request: JPEG bytes, base64-encoded. */
+export interface ReportPhoto { category: PhotoCategory; caption: string; cover: boolean; jpegBase64: string }
 
 export interface StudioProperty {
   id: string;

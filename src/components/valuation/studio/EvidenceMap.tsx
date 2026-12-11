@@ -4,8 +4,7 @@ import { useMemo, useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { BUSINESS_HUBS, getLocality } from "@/lib/valuation/studio/localities";
 import type { ComparableAnalysis, StudioProperty } from "@/lib/valuation/studio/types";
-import { formatMoney } from "../valuation-format";
-import { ComparabilityMeter, EvidenceBadge, distanceText } from "./studio-ui";
+import { ComparabilityMeter, EvidenceBadge, distanceText, money } from "./studio-ui";
 import styles from "./Studio.module.css";
 
 const SIZE = 560;
@@ -46,7 +45,7 @@ export function EvidenceMap({ subject, items, analyses, selected, onToggle, onDe
     return { points, rings, scale, extent, hubs, unlocated: items.length - located.length };
   }, [items, origin]);
 
-  if (!origin || !layout) return <div className={styles.emptyBoard}><h3>Map unavailable</h3><p>The subject has no locality or coordinates. Choose its neighbourhood in the case details to plot evidence.</p></div>;
+  if (!origin || !layout) return <div className={styles.emptyBoard}><h3>Map unavailable</h3><p>Choose the subject&apos;s neighbourhood under Subject &amp; case to see the map.</p></div>;
   const active = layout.points.find(point => point.item.id === activeId);
   const activeAnalysis = active ? analyses.get(active.item.id) : undefined;
 
@@ -69,7 +68,7 @@ export function EvidenceMap({ subject, items, analyses, selected, onToggle, onDe
           const analysis = analyses.get(item.id)!;
           const isSelected = selected.has(item.id);
           return <g key={item.id} transform={`translate(${px} ${py})`} className={styles.mapPoint} data-kind={item.kind} data-selected={isSelected || undefined} data-active={item.id === activeId || undefined} data-usable={analysis.usable || undefined}
-            tabIndex={0} role="button" aria-label={`${item.address}, ${formatMoney(item.price)}, comparability ${analysis.comparability}${isSelected ? ", in basket" : ""}`}
+            tabIndex={0} role="button" aria-label={`${item.address}, ${money(item.price)}, comparability ${analysis.comparability}${isSelected ? ", in basket" : ""}`}
             onClick={() => setActiveId(item.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActiveId(item.id); } }}>
             {isSelected && <circle r={13} className={styles.mapSelectedRing} />}
             <circle r={4 + analysis.comparability / 18} />
@@ -88,21 +87,21 @@ export function EvidenceMap({ subject, items, analyses, selected, onToggle, onDe
           <EvidenceBadge kind={active.item.kind} />
           <h3>{active.item.address}</h3>
           <p className={styles.muted}>{getLocality(active.item.localityId)?.name ?? "Unmapped"} · {distanceText(activeAnalysis.distanceKm, activeAnalysis.sameLocality)} · {active.item.bedrooms} bed</p>
-          <dl><div><dt>Price</dt><dd>{formatMoney(active.item.price)}</dd></div><div><dt>Adjusted</dt><dd>{formatMoney(activeAnalysis.adjustedPrice)}</dd></div></dl>
+          <dl><div><dt>Price</dt><dd>{money(active.item.price)}</dd></div><div><dt>Adjusted</dt><dd>{money(activeAnalysis.adjustedPrice)}</dd></div></dl>
           <ComparabilityMeter value={activeAnalysis.comparability} />
           {!activeAnalysis.usable && <p className={styles.blocked}>{activeAnalysis.blockers[0]}</p>}
           <div className={styles.mapCardActions}>
             <button type="button" className={styles.secondaryButton} onClick={() => onDetails(active.item.id)}>Details</button>
             <button type="button" className={styles.primaryButton} disabled={!selected.has(active.item.id) && !activeAnalysis.usable} onClick={() => onToggle(active.item.id)}>{selected.has(active.item.id) ? <><Check aria-hidden />In basket</> : <><Plus aria-hidden />Add to basket</>}</button>
           </div>
-        </div> : <div className={styles.mapCard}><h3>Select a point</h3><p className={styles.muted}>Larger points are more comparable. Choose one to review it or add it to the basket.</p></div>}
+        </div> : <div className={styles.mapCard}><h3>Select a point</h3><p className={styles.muted}>Larger points are closer matches.</p></div>}
         <ul className={styles.mapLegend}>
           <li><span data-kind="subject" />Subject</li>
           <li><span data-kind="reported-sale" />Reported sale</li>
           <li><span data-kind="asking" />Asking price</li>
           <li><span data-kind="hub" />Business hub</li>
         </ul>
-        <p className={styles.filterNote}>Positions use approximate neighbourhood centres, so nearby listings are fanned out.{layout.unlocated ? ` ${layout.unlocated} unmapped comparable${layout.unlocated === 1 ? " is" : "s are"} not plotted.` : ""}</p>
+        {layout.unlocated > 0 && <p className={styles.filterNote}>{layout.unlocated} comparable{layout.unlocated === 1 ? " has" : "s have"} no location and {layout.unlocated === 1 ? "is" : "are"} not shown.</p>}
       </div>
     </div>
   );

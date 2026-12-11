@@ -2,7 +2,7 @@
 
 **Case:** `gbawe-capital-2024`  
 **Assessment date:** 9 November 2026  
-**Source:** `C:/Users/Admin/Desktop/AVM DATA/Capital Valuation Report -Sample.pdf`  
+**Source:** `Capital Valuation Report -Sample.pdf` (supplied privately)  
 **Physical length:** 17 PDF pages  
 **SHA-256:** `bc2d8d5f0e361b3ec0149c08035d3796b70900ce98a8b29673e59398c8a03585`
 

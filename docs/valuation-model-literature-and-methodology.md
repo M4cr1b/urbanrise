@@ -94,7 +94,7 @@ Dates outside the historical reference case must not silently reuse its calculat
 
 ## 5. Source acquisition and extraction
 
-The source is a 17-page file named `Capital Valuation Report -Sample.pdf`, supplied in `C:/Users/Admin/Desktop/AVM DATA/`. Its SHA-256 is:
+The source is a 17-page file named `Capital Valuation Report -Sample.pdf`, supplied privately. Its SHA-256 is:
 
 `bc2d8d5f0e361b3ec0149c08035d3796b70900ce98a8b29673e59398c8a03585`
 

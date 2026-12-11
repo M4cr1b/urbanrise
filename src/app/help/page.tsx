@@ -76,14 +76,13 @@ export default function HelpPage() {
             <div className="space-y-4 text-body-sm text-on-surface-variant">
               <div>
                 <h3 className="mb-2 font-semibold text-on-surface">
-                  What is the Comparables tool?
+                  What is the valuation studio?
                 </h3>
                 <p>
-                  The Comparables tool helps you value a property by comparing it
-                  to similar properties that have sold or are on the market nearby.
-                  You select evidence properties (comparables), analyze their rates
-                  per square metre, and then form an indicative opinion of value
-                  for the subject property.
+                  The valuation studio helps you value a property by comparing it
+                  with reported sales and current listings across Greater Accra.
+                  You describe the subject, add photographs, choose comparables,
+                  review the adjustments and download a valuation report.
                 </p>
               </div>
               <div>
@@ -91,20 +90,20 @@ export default function HelpPage() {
                   What are the six stages of valuation?
                 </h3>
                 <p className="mb-2">
-                  The platform guides you through a six-stage workflow:
+                  Each valuation follows six stages:
                 </p>
                 <ol className="list-inside list-decimal space-y-1">
                   <li>
-                    <strong>Comparables:</strong> Review all comparable evidence
-                    and shortlist the most relevant.
+                    <strong>Comparables:</strong> Compare sales and listings side by
+                    side with the subject and add the closest to your basket.
                   </li>
                   <li>
-                    <strong>Shortlist:</strong> Confirm which comparables you want
-                    to use for analysis.
+                    <strong>Basket:</strong> Confirm the comparables you will rely on
+                    (at least three).
                   </li>
                   <li>
-                    <strong>Analysis:</strong> Review median rates and key statistics
-                    across your shortlist.
+                    <strong>Analysis:</strong> Review how each comparable is adjusted
+                    to the subject, and change any adjustment with a reason.
                   </li>
                   <li>
                     <strong>Rationale:</strong> Document the reasoning behind your
@@ -115,8 +114,8 @@ export default function HelpPage() {
                     subject property.
                   </li>
                   <li>
-                    <strong>Submit:</strong> Review and submit your final valuation
-                    to the case file.
+                    <strong>Report:</strong> Confirm your review and download the
+                    valuation report, including your photographs.
                   </li>
                 </ol>
               </div>
