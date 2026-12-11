@@ -27,8 +27,6 @@ export const getFeaturedProperties = source.getFeaturedProperties;
 export const searchProperties = source.searchProperties;
 export const getPropertyIds = source.getPropertyIds;
 
-export const getSubjectProperty = source.getSubjectProperty;
-export const getComparables = source.getComparables;
 
 export async function getProfessionals(filters: ProfessionalFilters = {}) {
   // Apply directory filters after merging, including for members whose region

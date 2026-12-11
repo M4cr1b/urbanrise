@@ -9,9 +9,9 @@ import {
 import { MobileSheet } from "@/components/ui/MobileSheet";
 import { getLocality } from "@/lib/valuation/studio/localities";
 import type { ComparableAnalysis, StudioProperty } from "@/lib/valuation/studio/types";
-import { formatMoney, formatRecordDate } from "../valuation-format";
+import { formatRecordDate } from "../valuation-format";
 import { EvidenceMap } from "./EvidenceMap";
-import { ComparabilityMeter, EvidenceBadge, Pct, TierBadge, distanceText } from "./studio-ui";
+import { ComparabilityMeter, EvidenceBadge, Pct, TierBadge, distanceText, money } from "./studio-ui";
 import styles from "./Studio.module.css";
 
 type Sort = "comparability" | "distance" | "price-asc" | "price-desc" | "recent";
@@ -120,7 +120,6 @@ function FilterPanel({ filters, setFilters, subjectTier }: { filters: Filters; s
       <fieldset><legend>Bedrooms</legend>
         <div className={styles.chipGroup}>{([["any", "Any"], [1, "± 1"], [2, "± 2"]] as const).map(([value, label]) => <button key={String(value)} type="button" aria-pressed={filters.beds === value} onClick={() => set({ beds: value })}>{label}</button>)}</div>
       </fieldset>
-      <p className={styles.filterNote}>Distances use approximate neighbourhood centres. Confirm the exact location on inspection.</p>
     </div>
   );
 }
@@ -139,23 +138,23 @@ function EvidenceColumns({ subject, items, analyses, selected, onToggle, onDetai
   const first = analyses.get(items[0].id)!;
   const subjectValue = (id: string) => factor(first, id).subjectValue;
   const rows: Row[] = [
-    { section: "Value", label: "Price", subject: <span className={styles.factValue}><strong>To be valued</strong></span>, cell: item => <span className={styles.priceCell}><strong>{formatMoney(item.price)}</strong><small>{item.kind === "asking" ? item.priceDate ? `Asking · ${formatRecordDate(item.priceDate)}` : "Asking · current listing" : `Sold · ${item.priceDate ? formatRecordDate(item.priceDate) : "date not recorded"}`}</small></span> },
-    { label: "Adjusted to subject", subject: <span className={styles.muted}>Indication from basket</span>, cell: (_, analysis) => <span className={styles.priceCell}><strong>{formatMoney(analysis.adjustedPrice)}</strong><small><Pct value={analysis.netPct} /> net · {analysis.grossPct}% gross</small></span> },
-    { label: "Comparability", subject: <span className={styles.muted}>Benchmark</span>, cell: (_, analysis) => <ComparabilityMeter value={analysis.comparability} /> },
+    { section: "Value", label: "Price", subject: <span className={styles.factValue}><strong>To be valued</strong></span>, cell: item => <span className={styles.priceCell}><strong>{money(item.price)}</strong><small>{item.kind === "asking" ? item.priceDate ? `Asking · ${formatRecordDate(item.priceDate)}` : "Asking · current listing" : `Sold · ${item.priceDate ? formatRecordDate(item.priceDate) : "date not recorded"}`}</small></span> },
+    { label: "Adjusted to subject", subject: <span className={styles.muted}>—</span>, cell: (_, analysis) => <span className={styles.priceCell}><strong>{money(analysis.adjustedPrice)}</strong><small><Pct value={analysis.netPct} /> net · {analysis.grossPct}% gross</small></span> },
+    { label: "Comparability", subject: <span className={styles.muted}>—</span>, cell: (_, analysis) => <ComparabilityMeter value={analysis.comparability} /> },
     { section: "Location", label: "Neighbourhood", subject: <span className={styles.factValue}><TierBadge localityId={subject.localityId} />{getLocality(subject.localityId)?.name ?? "Unmapped"}</span>, cell: (item, analysis) => <span className={styles.factValue}><TierBadge localityId={item.localityId} />{getLocality(item.localityId)?.name ?? "Unmapped"}{factor(analysis, "tier").pct !== 0 && <Pct value={factor(analysis, "tier").pct} quiet />}</span> },
-    { label: "Business-hub access", subject: subjectValue("access"), cell: (_, analysis) => <FactorCell analysis={analysis} id="access" /> },
+    { label: "Distance to CBD / Airport City", subject: subjectValue("access"), cell: (_, analysis) => <FactorCell analysis={analysis} id="access" /> },
     { label: "Flood exposure", subject: subjectValue("flood"), cell: (_, analysis) => <FactorCell analysis={analysis} id="flood" /> },
-    { section: "Accommodation", label: "Type & form", subject: subjectValue("form"), cell: (_, analysis) => <FactorCell analysis={analysis} id="form" /> },
+    { section: "Specifications", label: "Property type", subject: subjectValue("form"), cell: (_, analysis) => <FactorCell analysis={analysis} id="form" /> },
     { label: "Bedrooms", subject: <span className={styles.factValue}><BedDouble aria-hidden />{subject.bedrooms}</span>, cell: (_, analysis) => <FactorCell analysis={analysis} id="bedrooms" icon={<BedDouble aria-hidden />} /> },
     { label: "Bathrooms", subject: <span className={styles.factValue}><Bath aria-hidden />{subject.bathrooms ?? "Not recorded"}</span>, cell: (_, analysis) => <FactorCell analysis={analysis} id="bathrooms" icon={<Bath aria-hidden />} /> },
-    { label: "Floor area", subject: <span className={styles.factValue}><Ruler aria-hidden />{subjectValue("floor")}</span>, cell: (_, analysis) => <FactorCell analysis={analysis} id="floor" icon={<Ruler aria-hidden />} /> },
+    { label: "Size", subject: <span className={styles.factValue}><Ruler aria-hidden />{subjectValue("floor")}</span>, cell: (_, analysis) => <FactorCell analysis={analysis} id="floor" icon={<Ruler aria-hidden />} /> },
     { label: "Plot size", subject: subjectValue("plot"), cell: (_, analysis) => <FactorCell analysis={analysis} id="plot" /> },
     { label: "Condition", subject: subjectValue("condition"), cell: (_, analysis) => <FactorCell analysis={analysis} id="condition" /> },
     { label: "Finish", subject: subjectValue("specification"), cell: (_, analysis) => <FactorCell analysis={analysis} id="specification" /> },
-    { section: "Legal", label: "Tenure & lease", subject: subjectValue("lease"), cell: (_, analysis) => <FactorCell analysis={analysis} id="lease" /> },
-    { label: "Title", subject: subjectValue("title"), cell: (_, analysis) => <FactorCell analysis={analysis} id="title" /> },
-    { section: "Services", label: "Services & amenities", subject: <Amenities property={subject} />, cell: item => <Amenities property={item} /> },
-    { label: "Source", subject: <span className={styles.muted}>{subject.source}</span>, cell: item => <span className={styles.sourceCell}>{item.agent ?? item.source}<small>{item.verified ? "Verified" : item.kind === "asking" ? "Advertised" : "Not independently verified"}</small></span> },
+    { section: "Tenure", label: "Tenure", subject: subjectValue("lease"), cell: (_, analysis) => <FactorCell analysis={analysis} id="lease" /> },
+    { label: "Title documents", subject: subjectValue("title"), cell: (_, analysis) => <FactorCell analysis={analysis} id="title" /> },
+    { section: "Facilities", label: "Facilities & amenities", subject: <Amenities property={subject} />, cell: item => <Amenities property={item} /> },
+    { label: "Agent / source", subject: <span className={styles.muted}>{subject.source}</span>, cell: item => <span className={styles.sourceCell}>{item.agent ?? item.source}<small>{item.verified ? "Verified" : item.kind === "asking" ? "Advertised" : "Not independently verified"}</small></span> },
   ];
 
   return (
@@ -193,9 +192,9 @@ function ColumnHead({ property, analysis, label, selected = false, onToggle, onP
         <span className={styles.columnMeta}><MapPin aria-hidden />{analysis ? distanceText(analysis.distanceKm, analysis.sameLocality) : locality?.name ?? "Unmapped"}{property.digitalAddress && !analysis ? ` · ${property.digitalAddress}` : ""}</span>
       </div>
       {cover ? <button type="button" className={styles.columnPhoto} onClick={onPhotos} aria-label={`View photographs of ${property.address}`}>
-        <Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 767px) 58vw, 252px" quality={90} loading={analysis ? "lazy" : "eager"} />
+        <Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 767px) 58vw, 252px" quality={90} loading={analysis ? "lazy" : "eager"} unoptimized={cover.src.startsWith("blob:")} />
         <span className={styles.photoCount}>{property.photos.length} photos</span>
-      </button> : <div className={`${styles.columnPhoto} ${styles.noPhoto}`}><ImageOff aria-hidden /><span>No photograph supplied</span></div>}
+      </button> : <div className={`${styles.columnPhoto} ${styles.noPhoto}`}><ImageOff aria-hidden /><span>No photographs</span></div>}
       {analysis && !analysis.usable && <p className={styles.blocked}><Lock aria-hidden />{analysis.blockers[0]}</p>}
       <div className={styles.columnActions}>
         <button type="button" className={styles.menuButton} onClick={onDetails}>Details<ChevronDown aria-hidden /></button>

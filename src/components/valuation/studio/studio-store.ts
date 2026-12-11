@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import { REFERENCE_STUDIO_CASE } from "@/lib/valuation/studio/pool";
 import { sanitizeCase, sanitizeDraft } from "@/lib/valuation/studio/validate";
 import type { StudioCase, StudioDraft } from "@/lib/valuation/studio/types";
 
@@ -52,13 +51,13 @@ function useStored(key: string): unknown {
   return useSyncExternalStore(subscribe, () => read(key), serverNull);
 }
 
-/** The built-in reference case followed by the valuer's own cases, newest first. */
+/** The valuer's cases in this browser, newest first. */
 export function useStudioCases(): { cases: StudioCase[]; hydrated: boolean } {
   const value = useStored(CASES_KEY);
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
   const cases = useMemo(() => {
     const own = Array.isArray(value) ? value.map(sanitizeCase).filter((item): item is StudioCase => item !== null) : [];
-    return [REFERENCE_STUDIO_CASE, ...own.sort((a, b) => b.createdAt.localeCompare(a.createdAt))];
+    return own.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [value]);
   return { cases, hydrated };
 }
@@ -76,6 +75,20 @@ export function saveStudioCase(valuation: StudioCase) {
 export function deleteStudioCase(id: string) {
   write(CASES_KEY, ownCases().filter(item => item.id !== id));
   write(draftKey(id), null);
+}
+
+/** Restore a saved working copy as a new case in this browser. Returns the new case id. */
+export function importStudioCase(value: unknown): string | null {
+  if (!value || typeof value !== "object") return null;
+  const copy = value as { schema?: unknown; case?: unknown; draft?: unknown };
+  if (copy.schema !== "urbanrise.studio.v1") return null;
+  const id = `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  const original = copy.case && typeof copy.case === "object" ? copy.case as Record<string, unknown> : {};
+  const valuation = sanitizeCase({ ...original, id, builtIn: false });
+  if (!valuation) return null;
+  saveStudioCase(valuation);
+  if (copy.draft && typeof copy.draft === "object") write(draftKey(id), { ...(copy.draft as object), caseId: id });
+  return id;
 }
 
 export function useStudioDraft(caseId: string, knownIds: ReadonlySet<string>, fallbackMode: StudioDraft["weightMode"]): StudioDraft {

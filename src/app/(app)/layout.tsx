@@ -5,8 +5,6 @@ import {
   WorkflowTabs,
   MobileModuleTitle,
 } from "@/components/workbench/WorkflowTabs";
-import { ShortlistProvider } from "@/components/workbench/shortlist-store";
-import { ShortlistAnnouncer } from "@/components/workbench/ShortlistAnnouncer";
 import { ThemeSelect } from "@/components/ui/ThemeSelect";
 
 /**
@@ -32,7 +30,7 @@ export default function WorkbenchLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ShortlistProvider>
+    <>
       {/* Keyboard users should not have to tab through the whole chrome. */}
       <a href="#workbench-main" className="sr-only-focusable">
         Skip to main content
@@ -70,9 +68,6 @@ export default function WorkbenchLayout({
           <ModuleTabBar />
         </div>
       </div>
-
-      {/* Confirms shortlist changes visibly and to screen readers */}
-      <ShortlistAnnouncer />
-    </ShortlistProvider>
+    </>
   );
 }

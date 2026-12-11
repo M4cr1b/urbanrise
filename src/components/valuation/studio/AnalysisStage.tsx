@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CircleCheck, CircleAlert, CircleX, Info, RotateCcw, SlidersHorizontal, Undo2, X } from "lucide-react";
+import { CircleCheck, CircleAlert, CircleX, ImageOff, Images, Info, RotateCcw, SlidersHorizontal, Undo2, X } from "lucide-react";
 import { MobileSheet } from "@/components/ui/MobileSheet";
 import { DEFAULT_ASSUMPTIONS, FACTORS, GROUPS, OVERRIDE_LIMIT } from "@/lib/valuation/studio/model";
-import type { ComparableAnalysis, FactorGroup, StudioDraft, StudioProperty, StudioResult, WeightMode } from "@/lib/valuation/studio/types";
-import { formatMoney } from "../valuation-format";
-import { ComparabilityMeter, ConfidenceBadge, Pct, compactMoney, pctText } from "./studio-ui";
+import type { ComparableAnalysis, FactorGroup, StudioDraft, StudioPhoto, StudioProperty, StudioResult, WeightMode } from "@/lib/valuation/studio/types";
+import { ComparabilityMeter, ConfidenceBadge, Pct, compactMoney, pctText, money } from "./studio-ui";
 import styles from "./Studio.module.css";
 
 export interface AnalysisStageProps {
   pool: Map<string, StudioProperty>;
+  subjectPhotos: StudioPhoto[];
+  onComparePhotos: (id: string) => void;
   draft: StudioDraft;
   result: StudioResult;
   update: (patch: Partial<StudioDraft>) => void;
@@ -18,7 +19,7 @@ export interface AnalysisStageProps {
 
 type Cell = { compId: string; factorId: string } | null;
 
-export function AnalysisStage({ pool, draft, result, update }: AnalysisStageProps) {
+export function AnalysisStage({ pool, subjectPhotos, onComparePhotos, draft, result, update }: AnalysisStageProps) {
   const [cell, setCell] = useState<Cell>(null);
   const [collapsed, setCollapsed] = useState<Set<FactorGroup>>(new Set());
   const [onlyActive, setOnlyActive] = useState(false);
@@ -40,15 +41,15 @@ export function AnalysisStage({ pool, draft, result, update }: AnalysisStageProp
 
   const selectedRow = cell ? rows.find(row => row.id === cell.compId) : undefined;
   const selectedFactor = selectedRow?.factors.find(entry => entry.id === cell?.factorId);
-  const inspector = selectedRow && selectedFactor ? <Inspector row={selectedRow} factorId={selectedFactor.id} property={pool.get(selectedRow.id)!} draft={draft} onOverride={value => setOverride(selectedRow.id, selectedFactor.id, value)} onNote={note => update({ overrideNotes: { ...draft.overrideNotes, [selectedRow.id]: note } })} onClose={() => setCell(null)} /> : null;
+  const inspector = selectedRow && selectedFactor ? <Inspector row={selectedRow} factorId={selectedFactor.id} property={pool.get(selectedRow.id)!} subjectPhotos={subjectPhotos} onComparePhotos={() => onComparePhotos(selectedRow.id)} draft={draft} onOverride={value => setOverride(selectedRow.id, selectedFactor.id, value)} onNote={note => update({ overrideNotes: { ...draft.overrideNotes, [selectedRow.id]: note } })} onClose={() => setCell(null)} /> : null;
 
   return (
     <div className={styles.analysis}>
       <section className={styles.summaryGrid} aria-label="Valuation indication">
         <div className={styles.heroCard}>
           <span className={styles.eyebrow}>Indicated market value</span>
-          <strong className={styles.heroValue}>{formatMoney(result.rounded)}</strong>
-          <span className={styles.muted}>Range {compactMoney(result.rangeLow)} – {compactMoney(result.rangeHigh)}{result.perSqm ? ` · GHS ${result.perSqm.toLocaleString("en-GB")}/m²` : ""}</span>
+          <strong className={styles.heroValue}>{money(result.rounded)}</strong>
+          <span className={styles.muted}>Range {compactMoney(result.rangeLow)} – {compactMoney(result.rangeHigh)}{result.perSqm ? ` · ₵${result.perSqm.toLocaleString("en-GH")}/sqm` : ""}</span>
         </div>
         <div className={styles.statCard}><span className={styles.eyebrow}>Confidence</span><ConfidenceBadge confidence={result.confidence} /><span className={styles.muted}>{result.dispersionPct === null ? "Needs two or more comparables" : `Adjusted prices spread ${result.dispersionPct.toFixed(1)}%`}</span></div>
         <div className={styles.statCard}><span className={styles.eyebrow}>Evidence</span><strong>{result.usableCount} usable</strong><span className={styles.muted}>{result.saleCount} reported sale{result.saleCount === 1 ? "" : "s"} · {result.usableCount - result.saleCount} asking</span></div>
@@ -56,17 +57,17 @@ export function AnalysisStage({ pool, draft, result, update }: AnalysisStageProp
       </section>
 
       <section className={styles.panel} aria-labelledby="range-heading">
-        <div className={styles.panelHead}><div><h2 id="range-heading">From asking or sale price to subject value</h2><p className={styles.muted}>Each line runs from a comparable&apos;s recorded price (hollow) to its adjusted price (filled). Larger points carry more weight.</p></div></div>
+        <div className={styles.panelHead}><div><h2 id="range-heading">Price to adjusted value</h2><p className={styles.muted}>Recorded price (hollow) to adjusted price (filled).</p></div></div>
         <RangeChart rows={usable} result={result} label={id => pool.get(id)?.address ?? id} />
       </section>
 
       <div className={styles.analysisLayout}>
         <section className={styles.panel} aria-labelledby="grid-heading">
           <div className={styles.panelHead}>
-            <div><h2 id="grid-heading">Adjustment grid</h2><p className={styles.muted}>Suggested adjustments bring each comparable to the subject. Select any cell to review or override it.</p></div>
+            <div><h2 id="grid-heading">Adjustment grid</h2><p className={styles.muted}>Select any cell to review or change an adjustment.</p></div>
             <div className={styles.panelActions}>
               <label className={styles.switchRow}><input type="checkbox" checked={onlyActive} onChange={event => setOnlyActive(event.target.checked)} /><span>Only rows with adjustments</span></label>
-              <button type="button" className={styles.secondaryButton} onClick={() => setAssumptionsOpen(true)}><SlidersHorizontal aria-hidden />Assumptions & importance</button>
+              <button type="button" className={styles.secondaryButton} onClick={() => setAssumptionsOpen(true)}><SlidersHorizontal aria-hidden />Market settings</button>
               {Object.keys(draft.overrides).length > 0 && <button type="button" className={styles.textButton} onClick={() => update({ overrides: {}, overrideNotes: {} })}><RotateCcw aria-hidden />Clear overrides</button>}
             </div>
           </div>
@@ -78,7 +79,7 @@ export function AnalysisStage({ pool, draft, result, update }: AnalysisStageProp
                 const factors = FACTORS.filter(entry => entry.group === group.id).filter(entry => !onlyActive || rows.some(row => row.factors.find(item => item.id === entry.id)!.pct !== 0));
                 const open = !collapsed.has(group.id);
                 return <tbody key={group.id} data-group={group.id}>
-                  <tr className={styles.groupRow}><th scope="rowgroup"><button type="button" aria-expanded={open} onClick={() => setCollapsed(previous => { const next = new Set(previous); if (next.has(group.id)) next.delete(group.id); else next.add(group.id); return next; })}>{group.label}<span className={styles.groupWeight}>{importanceShare(draft, group.id)}% importance</span></button></th>
+                  <tr className={styles.groupRow}><th scope="rowgroup"><button type="button" aria-expanded={open} onClick={() => setCollapsed(previous => { const next = new Set(previous); if (next.has(group.id)) next.delete(group.id); else next.add(group.id); return next; })}>{group.label}</button></th>
                     {rows.map(row => { const sum = row.factors.filter(entry => entry.group === group.id).reduce((total, entry) => total + entry.pct, 0); return <td key={row.id}><Pct value={Math.round(sum * 10) / 10} /></td>; })}</tr>
                   {open && factors.map(entry => <tr key={entry.id}>
                     <th scope="row"><span className={styles.factorName}>{entry.label}</span></th>
@@ -96,7 +97,7 @@ export function AnalysisStage({ pool, draft, result, update }: AnalysisStageProp
               <tfoot>
                 <tr><th scope="row">Net adjustment</th>{rows.map(row => <td key={row.id}><Pct value={row.netPct} /></td>)}</tr>
                 <tr><th scope="row">Gross adjustment</th>{rows.map(row => <td key={row.id} data-warn={row.grossPct > 25 || undefined}>{row.grossPct}%</td>)}</tr>
-                <tr className={styles.adjustedRow}><th scope="row">Adjusted price</th>{rows.map(row => <td key={row.id}>{row.usable ? formatMoney(row.adjustedPrice) : <span className={styles.blocked}>{row.blockers[0]}</span>}</td>)}</tr>
+                <tr className={styles.adjustedRow}><th scope="row">Adjusted price</th>{rows.map(row => <td key={row.id}>{row.usable ? money(row.adjustedPrice) : <span className={styles.blocked}>{row.blockers[0]}</span>}</td>)}</tr>
                 <tr><th scope="row">Comparability</th>{rows.map(row => <td key={row.id}><ComparabilityMeter value={row.comparability} compact /></td>)}</tr>
                 <tr><th scope="row">Weight</th>{rows.map(row => <td key={row.id}>{draft.weightMode === "manual" && row.usable
                   ? <input className={styles.weightInput} type="number" min={0} max={100} step={0.5} value={draft.manualWeights[row.id] ?? 1} aria-label={`Manual weight for ${short(row.id)}`} onChange={event => update({ manualWeights: { ...draft.manualWeights, [row.id]: Math.max(0, Math.min(100, Number(event.target.value) || 0)) } })} />
@@ -107,7 +108,7 @@ export function AnalysisStage({ pool, draft, result, update }: AnalysisStageProp
           <div className={styles.weightBar}>
             <span className={styles.eyebrow}>Reconcile by</span>
             <div className={styles.segmented} role="radiogroup" aria-label="Reconciliation weighting">{([["comparability", "Comparability"], ["equal", "Equal weights"], ["manual", "Manual"]] as [WeightMode, string][]).map(([mode, label]) => <button key={mode} type="button" role="radio" aria-checked={draft.weightMode === mode} onClick={() => update({ weightMode: mode })}>{label}</button>)}</div>
-            <p className={styles.muted}>{draft.weightMode === "comparability" ? "Weights rise with the square of each comparability score; asking prices carry 80% of a sale's weight." : draft.weightMode === "equal" ? "Every usable comparable counts equally, as in the source report." : "Enter relative weights in the grid. Explain your weighting in the rationale."}</p>
+            {draft.weightMode === "manual" && <p className={styles.muted}>Enter weights in the grid.</p>}
           </div>
         </section>
 
@@ -117,16 +118,11 @@ export function AnalysisStage({ pool, draft, result, update }: AnalysisStageProp
       </div>
       <MobileSheet open={narrow && !!inspector} onClose={() => setCell(null)} title="Adjustment">{narrow && inspector}</MobileSheet>
 
-      <MobileSheet open={assumptionsOpen} onClose={() => setAssumptionsOpen(false)} title="Assumptions & importance">
+      <MobileSheet open={assumptionsOpen} onClose={() => setAssumptionsOpen(false)} title="Market settings">
         <AssumptionsPanel draft={draft} update={update} />
       </MobileSheet>
     </div>
   );
-}
-
-function importanceShare(draft: StudioDraft, group: FactorGroup) {
-  const total = GROUPS.reduce((sum, entry) => sum + draft.assumptions.importance[entry.id], 0) || 1;
-  return Math.round(draft.assumptions.importance[group] / total * 100);
 }
 
 function useWidth<T extends HTMLElement>(fallback: number) {
@@ -181,9 +177,12 @@ function RangeChart({ rows, result, label }: { rows: ComparableAnalysis[]; resul
   );
 }
 
-function Inspector({ row, factorId, property, draft, onOverride, onNote, onClose }: { row: ComparableAnalysis; factorId: string; property: StudioProperty; draft: StudioDraft; onOverride: (value: number | null) => void; onNote: (note: string) => void; onClose: () => void }) {
+/** Factors best judged by eye: the inspector shows both properties' photographs for these. */
+const VISUAL_FACTORS = new Set(["condition", "specification", "form", "road", "gated", "bq", "pool", "wall"]);
+
+function Inspector({ row, factorId, property, subjectPhotos, onComparePhotos, draft, onOverride, onNote, onClose }: { row: ComparableAnalysis; factorId: string; property: StudioProperty; subjectPhotos: StudioPhoto[]; onComparePhotos: () => void; draft: StudioDraft; onOverride: (value: number | null) => void; onNote: (note: string) => void; onClose: () => void }) {
   const entry = row.factors.find(item => item.id === factorId)!;
-  const meta = FACTORS.find(item => item.id === factorId)!;
+  const visual = VISUAL_FACTORS.has(factorId) && (subjectPhotos.length > 0 || property.photos.length > 0);
   const note = draft.overrideNotes[row.id] ?? "";
   const needsNote = row.factors.some(item => item.overridden);
   return (
@@ -196,6 +195,11 @@ function Inspector({ row, factorId, property, draft, onOverride, onNote, onClose
         <div><span>Subject</span><strong>{entry.subjectValue}</strong></div>
         <div><span>Comparable</span><strong>{entry.comparableValue}</strong></div>
       </div>
+      {visual && <div className={styles.visualCheck}>
+        <PhotoThumb photo={subjectPhotos[0]} label="Subject" />
+        <PhotoThumb photo={property.photos[0]} label="Comparable" />
+        <button type="button" className={styles.textButton} onClick={onComparePhotos}><Images aria-hidden />Compare photographs</button>
+      </div>}
       <div className={styles.suggestion}><Info aria-hidden /><p><strong>Suggested {entry.suggestedPct === 0 ? "no adjustment" : pctText(entry.suggestedPct)}.</strong> {entry.reason}</p></div>
       <label className={styles.overrideField}>
         <span>Adjustment applied</span>
@@ -206,7 +210,6 @@ function Inspector({ row, factorId, property, draft, onOverride, onNote, onClose
       </label>
       {entry.overridden && <button type="button" className={styles.textButton} onClick={() => onOverride(null)}><Undo2 aria-hidden />Use the suggestion ({pctText(entry.suggestedPct)})</button>}
       {needsNote && <label className={styles.noteField}><span>Why you changed adjustments for this comparable</span><textarea rows={4} maxLength={3000} value={note} onChange={event => onNote(event.target.value)} placeholder="Cite the evidence, e.g. inspection findings or a local agent's confirmation." /><small data-warn={note.trim().length < 20 || undefined}>{note.trim().length < 20 ? `${20 - note.trim().length} more characters needed before export` : "Recorded with your draft"}</small></label>}
-      <details className={styles.method}><summary>How this is calculated</summary><p>{meta.method}</p></details>
     </div>
   );
 }
@@ -216,7 +219,6 @@ function ChecksPanel({ result }: { result: StudioResult }) {
   return (
     <div className={styles.checks}>
       <h3>Evidence checks</h3>
-      <p className={styles.muted}>Based on comparable-evidence practice (three or more comparables, recent, local, lightly adjusted), adapted for Ghana&apos;s reliance on asking prices.</p>
       <ul>{result.checks.map(check => <li key={check.id} data-status={check.status}>{icon[check.status]}<div><strong>{check.label}</strong><span>{check.detail}</span></div></li>)}</ul>
       <p className={styles.filterNote}>Select a cell in the grid to inspect or override an adjustment.</p>
     </div>
@@ -230,18 +232,16 @@ function AssumptionsPanel({ draft, update }: { draft: StudioDraft; update: (patc
   return (
     <div className={styles.assumptions}>
       <section>
-        <h3>Market assumptions</h3>
-        <NumberRow label="Asking discount · prime areas" suffix="%" value={a.askingDiscountPrime} min={0} max={40} step={0.5} onChange={value => set({ askingDiscountPrime: value })} help="Expected gap between first asking and achieved price in Cantonments, Airport Residential, Ridge and similar." />
-        <NumberRow label="Asking discount · elsewhere" suffix="%" value={a.askingDiscountOther} min={0} max={40} step={0.5} onChange={value => set({ askingDiscountOther: value })} help="Accra homes commonly sell 8–15% below first asking." />
-        <NumberRow label="Market movement per month" suffix="%" value={a.monthlyGrowth} min={-5} max={5} step={0.05} onChange={value => set({ monthlyGrowth: value })} help="Cedi-terms movement applied from each evidence date to the valuation date." />
+        <h3>Market</h3>
+        <NumberRow label="Asking-price discount, prime areas" suffix="%" value={a.askingDiscountPrime} min={0} max={40} step={0.5} onChange={value => set({ askingDiscountPrime: value })} />
+        <NumberRow label="Asking-price discount, other areas" suffix="%" value={a.askingDiscountOther} min={0} max={40} step={0.5} onChange={value => set({ askingDiscountOther: value })} />
+        <NumberRow label="Market movement per month" suffix="%" value={a.monthlyGrowth} min={-5} max={5} step={0.05} onChange={value => set({ monthlyGrowth: value })} />
       </section>
       <section>
-        <h3>Factor importance</h3>
-        <p className={styles.muted}>How strongly each group of differences reduces a comparable&apos;s comparability score and its weight. Location leads in Greater Accra.</p>
+        <h3>Priorities when ranking comparables</h3>
         {GROUPS.map(group => <div key={group.id} className={styles.importanceRow}>
           <div><strong>{group.label}</strong><span>{Math.round(a.importance[group.id] / total * 100)}%</span></div>
           <input type="range" min={0} max={60} step={1} value={a.importance[group.id]} onChange={event => set({ importance: { ...a.importance, [group.id]: Number(event.target.value) } })} aria-label={`${group.label} importance`} />
-          <small>{group.description}</small>
         </div>)}
       </section>
       <button type="button" className={styles.secondaryButton} onClick={() => update({ assumptions: structuredClone(DEFAULT_ASSUMPTIONS) })}><RotateCcw aria-hidden />Restore defaults</button>
@@ -249,8 +249,8 @@ function AssumptionsPanel({ draft, update }: { draft: StudioDraft; update: (patc
   );
 }
 
-function NumberRow({ label, suffix, value, min, max, step, onChange, help }: { label: string; suffix: string; value: number; min: number; max: number; step: number; onChange: (value: number) => void; help: string }) {
-  return <label className={styles.numberRow}><span><strong>{label}</strong><small>{help}</small></span><span className={styles.percentInput}><input type="number" min={min} max={max} step={step} value={value} onChange={event => { const next = Number(event.target.value); if (Number.isFinite(next)) onChange(Math.max(min, Math.min(max, next))); }} aria-label={label} />{suffix}</span></label>;
+function NumberRow({ label, suffix, value, min, max, step, onChange }: { label: string; suffix: string; value: number; min: number; max: number; step: number; onChange: (value: number) => void }) {
+  return <label className={styles.numberRow}><span><strong>{label}</strong></span><span className={styles.percentInput}><input type="number" min={min} max={max} step={step} value={value} onChange={event => { const next = Number(event.target.value); if (Number.isFinite(next)) onChange(Math.max(min, Math.min(max, next))); }} aria-label={label} />{suffix}</span></label>;
 }
 
 function subscribeNarrow(listener: () => void) {
@@ -261,4 +261,12 @@ function subscribeNarrow(listener: () => void) {
 /** The inspector docks beside the grid on wide screens and becomes a sheet on narrow ones. */
 function useNarrow() {
   return useSyncExternalStore(subscribeNarrow, () => window.matchMedia("(max-width: 1099px)").matches, () => false);
+}
+
+function PhotoThumb({ photo, label }: { photo?: StudioPhoto; label: string }) {
+  return <figure className={styles.visualThumb}>
+    {/* eslint-disable-next-line @next/next/no-img-element -- local blob: or listing photograph */}
+    {photo ? <img src={photo.src} alt={photo.alt} /> : <span className={styles.noPhoto}><ImageOff aria-hidden /></span>}
+    <figcaption>{label}</figcaption>
+  </figure>;
 }

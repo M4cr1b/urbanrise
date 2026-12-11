@@ -1,14 +1,18 @@
+import { formatCedi, formatCediCompact } from "@/lib/format";
 import { TIERS, getLocality } from "@/lib/valuation/studio/localities";
 import type { EvidenceKind, StudioResult } from "@/lib/valuation/studio/types";
 import styles from "./Studio.module.css";
 
 export const pctText = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(1).replace(/\.0$/, "")}%`;
 
+/** ₵1.22M / ₵450K, matching the listings' compact prices. */
 export function compactMoney(value: number | null) {
-  if (value === null || !Number.isFinite(value)) return "—";
-  if (Math.abs(value) >= 1_000_000) return `GHS ${(value / 1_000_000).toFixed(2)}M`;
-  if (Math.abs(value) >= 1_000) return `GHS ${Math.round(value / 1_000)}K`;
-  return `GHS ${Math.round(value)}`;
+  return value === null || !Number.isFinite(value) ? "—" : formatCediCompact(Math.round(value));
+}
+
+/** ₵1,222,000, matching the listings' prices. */
+export function money(value: number | null) {
+  return value === null || !Number.isFinite(value) ? "—" : formatCedi(Math.round(value));
 }
 
 export function distanceText(km: number | null, sameLocality: boolean) {
@@ -29,10 +33,10 @@ export function EvidenceBadge({ kind }: { kind: EvidenceKind }) {
 export function TierBadge({ localityId }: { localityId: string | null }) {
   const locality = getLocality(localityId);
   if (!locality) return <span className={styles.tierBadge} data-tier="0">Unmapped</span>;
-  return <span className={styles.tierBadge} data-tier={locality.tier} title={TIERS[locality.tier].description}>{TIERS[locality.tier].short}</span>;
+  return <span className={styles.tierBadge} data-tier={locality.tier}>{TIERS[locality.tier].short}</span>;
 }
 
-/** Linear 0–100 meter; colour bands match the checks. */
+/** Linear 0–100 comparability meter. */
 export function ComparabilityMeter({ value, compact = false }: { value: number; compact?: boolean }) {
   const band = value >= 75 ? "strong" : value >= 55 ? "fair" : "weak";
   return (

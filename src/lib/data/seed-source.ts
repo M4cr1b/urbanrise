@@ -1,5 +1,4 @@
 import type {
-  Comparable,
   EcoRating,
   Professional,
   Property,
@@ -9,10 +8,6 @@ import {
   FEATURED_PROPERTY_IDS,
   properties,
 } from "./properties";
-import {
-  comparables,
-  SUBJECT_COMPARABLE_ID,
-} from "./comparables";
 import { professionals } from "./professionals";
 import { materials } from "./materials";
 import {
@@ -109,20 +104,6 @@ export async function getPropertyIds(): Promise<string[]> {
   return inScope.map((p) => p.id);
 }
 
-
-// ---------------------------------------------------------------------------
-// Comparables
-// ---------------------------------------------------------------------------
-
-export async function getSubjectProperty(): Promise<Comparable | null> {
-  if (!SUBJECT_COMPARABLE_ID) return null;
-  return comparables.find((c) => c.id === SUBJECT_COMPARABLE_ID) ?? null;
-}
-
-/** Comparable evidence for a subject, nearest first. */
-export async function getComparables(): Promise<Comparable[]> {
-  return comparables;
-}
 
 // ---------------------------------------------------------------------------
 // Professionals

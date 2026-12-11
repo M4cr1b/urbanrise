@@ -25,12 +25,17 @@ import type {
  *     drivers in urban Ghana hedonic studies; location is the strongest.
  *   - Lease terms use a years'-purchase ratio at 8%, so 70 v. 81 unexpired
  *     years matters far less than 20 v. 50.
+ *   - Market movement: 2025-26 reviews put Accra cedi house-price growth at about
+ *     8-12% a year, so the default is 0.75% a month (about 9% a year).
+ *
+ * The method text in FACTORS is developer documentation; the interface shows
+ * only plain-language reasons.
  */
 
 export const DEFAULT_ASSUMPTIONS: StudioAssumptions = {
   askingDiscountPrime: 7,
   askingDiscountOther: 10,
-  monthlyGrowth: 0.5,
+  monthlyGrowth: 0.75,
   importance: { location: 35, physical: 25, legal: 15, transaction: 15, services: 10 },
 };
 
@@ -79,23 +84,25 @@ const ROAD_SCORE: Record<RoadAccess, number | null> = { tarred: 3, gravel: 2, ea
 const FURNISHING_PCT: Record<Furnishing, number | null> = { unfurnished: 0, semi: 3, furnished: 6, unknown: null };
 
 export const LABELS = {
-  condition: { new: "New", excellent: "Excellent", good: "Good", fair: "Fair", poor: "Poor", uncompleted: "Uncompleted", unknown: "Not recorded" } as Record<Condition, string>,
+  condition: { new: "Newly built", excellent: "Excellent", good: "Good", fair: "Fair", poor: "Poor", uncompleted: "Uncompleted", unknown: "Not recorded" } as Record<Condition, string>,
   specification: { basic: "Basic", standard: "Standard", high: "High", luxury: "Luxury", unknown: "Not recorded" } as Record<Specification, string>,
-  title: { "land-title-certificate": "Land Title Certificate", "registered-deed": "Registered deed", indenture: "Indenture (unregistered)", allocation: "Allocation note", unknown: "Not recorded" } as Record<TitleKind, string>,
-  form: { detached: "Detached", "semi-detached": "Semi-detached", terrace: "Terrace", apartment: "Apartment", compound: "Compound house", unknown: "Not recorded" } as Record<BuildForm, string>,
+  title: { "land-title-certificate": "Land Title Certificate", "registered-deed": "Registered deed", indenture: "Indenture only", allocation: "Allocation note", unknown: "Not recorded" } as Record<TitleKind, string>,
+  form: { detached: "Detached", "semi-detached": "Semi-detached", terrace: "Terrace", apartment: "Apartment", compound: "Compound House", unknown: "Not recorded" } as Record<BuildForm, string>,
   road: { tarred: "Tarred", gravel: "Gravel", earth: "Earth", unknown: "Not recorded" } as Record<RoadAccess, string>,
-  furnishing: { unfurnished: "Unfurnished", semi: "Semi-furnished", furnished: "Furnished", unknown: "Not recorded" } as Record<Furnishing, string>,
+  furnishing: { unfurnished: "Unfurnished", semi: "Semi-Furnished", furnished: "Furnished", unknown: "Not recorded" } as Record<Furnishing, string>,
   tenure: { leasehold: "Leasehold", freehold: "Freehold", customary: "Customary", unknown: "Not recorded" },
 };
 
 /** Gross adjustment (%) at which a group counts as fully dissimilar. */
 const GROUP_SCALE: Record<FactorGroup, number> = { transaction: 30, location: 30, legal: 15, physical: 40, services: 20 };
 const UNKNOWN_PENALTY = 2;
+/** Spread of adjusted prices (coefficient of variation, %) above which evidence disagrees: one threshold for both the check and confidence. */
+export const SPREAD_LIMIT = 15;
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
 const yes = (value: boolean | null) => value === null ? "Not recorded" : value ? "Yes" : "No";
-const sqm = (value: number | null) => value === null ? "Not recorded" : `${value.toLocaleString("en-GB")} m²`;
+const sqm = (value: number | null) => value === null ? "Not recorded" : `${value.toLocaleString("en-GB")} sqm`;
 
 /** Parse YYYY-MM (mid-month) or YYYY-MM-DD to a UTC timestamp. */
 export function evidenceTime(value: string): number | null {
@@ -131,13 +138,13 @@ function leaseText(property: StudioProperty) {
 type Suggestion = { pct: number; unknown?: boolean; reason: string; subjectValue: string; comparableValue: string };
 
 function scoreDifference(subject: number | null, comparable: number | null, step: number, limit: number, label: string, subjectText: string, comparableText: string): Suggestion {
-  if (subject === null || comparable === null) return { pct: 0, unknown: true, reason: `${label} is not recorded for both properties, so no adjustment is supported.`, subjectValue: subjectText, comparableValue: comparableText };
+  if (subject === null || comparable === null) return { pct: 0, unknown: true, reason: `${label} is not recorded for both properties.`, subjectValue: subjectText, comparableValue: comparableText };
   const pct = clamp((subject - comparable) * step, limit);
   return { pct, reason: pct === 0 ? `Same ${label.toLowerCase()}.` : `The subject is ${pct > 0 ? "better" : "weaker"} on ${label.toLowerCase()}.`, subjectValue: subjectText, comparableValue: comparableText };
 }
 
 function presence(subject: boolean | null, comparable: boolean | null, value: number, label: string): Suggestion {
-  if (subject === null || comparable === null) return { pct: 0, unknown: true, reason: `${label} is not recorded for both properties, so no adjustment is supported.`, subjectValue: yes(subject), comparableValue: yes(comparable) };
+  if (subject === null || comparable === null) return { pct: 0, unknown: true, reason: `${label} is not recorded for both properties.`, subjectValue: yes(subject), comparableValue: yes(comparable) };
   const pct = (Number(subject) - Number(comparable)) * value;
   return { pct, reason: pct === 0 ? "No difference." : pct > 0 ? `The subject has ${label.toLowerCase()}; the comparable does not.` : `The comparable has ${label.toLowerCase()}; the subject does not.`, subjectValue: yes(subject), comparableValue: yes(comparable) };
 }
@@ -147,37 +154,39 @@ function suggest(id: string, subject: StudioProperty, comparable: StudioProperty
   const comparableLocality = getLocality(comparable.localityId);
   switch (id) {
     case "basis": {
-      if (comparable.kind !== "asking") return { pct: 0, reason: "A reported sale needs no negotiation adjustment.", subjectValue: "Market value", comparableValue: "Reported sale" };
+      if (comparable.kind !== "asking") return { pct: 0, reason: "Reported sale; no adjustment needed.", subjectValue: "Market value", comparableValue: "Reported sale" };
       const prime = comparableLocality?.tier === 1;
       const discount = prime ? assumptions.askingDiscountPrime : assumptions.askingDiscountOther;
-      return { pct: -discount, reason: `Asking price reduced by the expected ${discount}% negotiation margin${prime ? " for a prime enclave" : ""}.`, subjectValue: "Market value", comparableValue: "Asking price" };
+      return { pct: -discount, reason: "Asking price brought to an expected sale price.", subjectValue: "Market value", comparableValue: "Asking price" };
     }
     case "time": {
-      if (!comparable.priceDate) return { pct: 0, reason: "Current listing; the listing date was not recorded, so it is treated as current.", subjectValue: valuationDate, comparableValue: "Current listing" };
+      if (!comparable.priceDate) return { pct: 0, reason: "Current listing.", subjectValue: valuationDate, comparableValue: "Current listing" };
       const months = monthsBetween(comparable.priceDate, valuationDate);
       if (months === null) return { pct: 0, unknown: true, reason: "The evidence date could not be read.", subjectValue: valuationDate, comparableValue: comparable.priceDate };
       const pct = clamp(Math.max(0, months) * assumptions.monthlyGrowth, 30);
-      return { pct, reason: months <= 0.5 ? "Evidence is current." : `${Math.round(months)} months at ${assumptions.monthlyGrowth}% a month.`, subjectValue: valuationDate, comparableValue: comparable.priceDate };
+      return { pct, reason: months <= 0.5 ? "Evidence is current." : `Evidence is ${Math.round(months)} months old; brought forward to the valuation date.`, subjectValue: valuationDate, comparableValue: comparable.priceDate };
     }
     case "furnishing": {
-      const s = FURNISHING_PCT[subject.furnishing] ?? 0;
+      const s = FURNISHING_PCT[subject.furnishing];
       const c = FURNISHING_PCT[comparable.furnishing];
-      if (c === null) return { pct: 0, unknown: true, reason: "Furnishing not recorded for the comparable.", subjectValue: LABELS.furnishing[subject.furnishing], comparableValue: LABELS.furnishing[comparable.furnishing] };
+      if (s === null || c === null) return { pct: 0, unknown: true, reason: "Furnishing is not recorded for both properties.", subjectValue: LABELS.furnishing[subject.furnishing], comparableValue: LABELS.furnishing[comparable.furnishing] };
       const pct = s - c;
-      return { pct, reason: pct === 0 ? "Same furnishing basis." : pct < 0 ? "Remove the value of furniture included in the comparable's price." : "The subject's value includes more furniture.", subjectValue: LABELS.furnishing[subject.furnishing], comparableValue: LABELS.furnishing[comparable.furnishing] };
+      return { pct, reason: pct === 0 ? "Same furnishing basis." : pct < 0 ? "The comparable's price includes furniture." : "The subject's value includes more furniture.", subjectValue: LABELS.furnishing[subject.furnishing], comparableValue: LABELS.furnishing[comparable.furnishing] };
     }
     case "tier": {
-      if (!subjectLocality || !comparableLocality) return { pct: 0, unknown: true, reason: "A locality could not be identified, so neighbourhood class cannot be compared.", subjectValue: subjectLocality ? TIERS[subjectLocality.tier].label : "Unknown", comparableValue: comparableLocality ? TIERS[comparableLocality.tier].label : "Unknown" };
+      if (!subjectLocality || !comparableLocality) return { pct: 0, unknown: true, reason: "Neighbourhood not identified.", subjectValue: subjectLocality ? TIERS[subjectLocality.tier].label : "Unknown", comparableValue: comparableLocality ? TIERS[comparableLocality.tier].label : "Unknown" };
       const ratio = TIERS[subjectLocality.tier].index / TIERS[comparableLocality.tier].index;
       const pct = clamp((Math.pow(ratio, 0.75) - 1) * 100, 40);
       return { pct, reason: pct === 0 ? "Same neighbourhood class." : `${comparableLocality.name} is a ${TIERS[comparableLocality.tier].label.toLowerCase()} area; ${subjectLocality.name} is ${TIERS[subjectLocality.tier].label.toLowerCase()}.`, subjectValue: `${TIERS[subjectLocality.tier].label} · ${subjectLocality.name}`, comparableValue: `${TIERS[comparableLocality.tier].label} · ${comparableLocality.name}` };
     }
     case "reputation": {
-      if (!subjectLocality || !comparableLocality) return { pct: 0, unknown: true, reason: "A locality could not be identified.", subjectValue: "—", comparableValue: "—" };
+      if (!subjectLocality || !comparableLocality) return { pct: 0, unknown: true, reason: "Neighbourhood not identified.", subjectValue: "—", comparableValue: "—" };
+      // Standing ranks areas within one class; across classes the neighbourhood-class factor already applies.
+      if (subjectLocality.tier !== comparableLocality.tier) return { pct: 0, reason: "Covered by neighbourhood class.", subjectValue: `${subjectLocality.reputation} / 5`, comparableValue: `${comparableLocality.reputation} / 5` };
       return scoreDifference(subjectLocality.reputation, comparableLocality.reputation, 3, 12, "Area reputation", `${subjectLocality.reputation} / 5`, `${comparableLocality.reputation} / 5`);
     }
     case "access": {
-      if (!subject.coords || !comparable.coords) return { pct: 0, unknown: true, reason: "Location coordinates are not available for both properties.", subjectValue: "—", comparableValue: "—" };
+      if (!subject.coords || !comparable.coords) return { pct: 0, unknown: true, reason: "Location not available for both properties.", subjectValue: "—", comparableValue: "—" };
       const s = hubAccess(subject.coords);
       const c = hubAccess(comparable.coords);
       const pct = clamp((c.km - s.km) * 0.4, 6);
@@ -193,9 +202,9 @@ function suggest(id: string, subject: StudioProperty, comparable: StudioProperty
     case "lease": {
       const s = leaseFactor(subject);
       const c = leaseFactor(comparable);
-      if (s === null || c === null) return { pct: 0, unknown: true, reason: "An unexpired lease term is not recorded, so no lease adjustment is supported. Verify at the Lands Commission.", subjectValue: leaseText(subject), comparableValue: leaseText(comparable) };
+      if (s === null || c === null) return { pct: 0, unknown: true, reason: "Remaining lease term is not recorded for both properties.", subjectValue: leaseText(subject), comparableValue: leaseText(comparable) };
       const pct = clamp((s / c - 1) * 100, 25);
-      return { pct, reason: Math.abs(pct) < 0.05 ? "Lease difference has no material effect at an 8% yield." : `Years'-purchase ratio at 8%.`, subjectValue: leaseText(subject), comparableValue: leaseText(comparable) };
+      return { pct, reason: Math.abs(pct) < 0.05 ? "No material lease difference." : pct > 0 ? "The subject has the longer lease." : "The comparable has the longer lease.", subjectValue: leaseText(subject), comparableValue: leaseText(comparable) };
     }
     case "title": {
       const s = TITLE_INDEX[subject.title];
@@ -207,7 +216,7 @@ function suggest(id: string, subject: StudioProperty, comparable: StudioProperty
     case "form": {
       const s = FORM_INDEX[subject.form];
       const c = FORM_INDEX[comparable.form];
-      if (s === null || c === null) return { pct: 0, unknown: true, reason: "Building form not recorded.", subjectValue: LABELS.form[subject.form], comparableValue: LABELS.form[comparable.form] };
+      if (s === null || c === null) return { pct: 0, unknown: true, reason: "Building form is not recorded for both properties.", subjectValue: LABELS.form[subject.form], comparableValue: LABELS.form[comparable.form] };
       const pct = clamp((s / c - 1) * 100 * 0.6, 20);
       return { pct, reason: pct === 0 ? "Same building form." : "Different building form.", subjectValue: `${LABELS.form[subject.form]} · ${subject.typeLabel}`, comparableValue: `${LABELS.form[comparable.form]} · ${comparable.typeLabel}` };
     }
@@ -218,7 +227,7 @@ function suggest(id: string, subject: StudioProperty, comparable: StudioProperty
     }
     case "plot": {
       if (subject.form === "apartment" || comparable.form === "apartment") return { pct: 0, reason: "Not applied to apartments.", subjectValue: sqm(subject.plotAreaSqm), comparableValue: sqm(comparable.plotAreaSqm) };
-      if (!subject.plotAreaSqm || !comparable.plotAreaSqm) return { pct: 0, unknown: true, reason: "Plot size is not recorded for both properties. A standard Accra plot is about 650–700 m² (70 × 100 ft).", subjectValue: sqm(subject.plotAreaSqm), comparableValue: sqm(comparable.plotAreaSqm) };
+      if (!subject.plotAreaSqm || !comparable.plotAreaSqm) return { pct: 0, unknown: true, reason: "Plot size is not recorded for both properties.", subjectValue: sqm(subject.plotAreaSqm), comparableValue: sqm(comparable.plotAreaSqm) };
       const pct = clamp((Math.pow(subject.plotAreaSqm / comparable.plotAreaSqm, 0.3) - 1) * 100, 15);
       return { pct, reason: Math.abs(pct) < 0.5 ? "Similar plot size." : pct > 0 ? "The subject's plot is larger." : "The comparable's plot is larger.", subjectValue: sqm(subject.plotAreaSqm), comparableValue: sqm(comparable.plotAreaSqm) };
     }
@@ -227,7 +236,7 @@ function suggest(id: string, subject: StudioProperty, comparable: StudioProperty
     case "condition": return scoreDifference(CONDITION_SCORE[subject.condition], CONDITION_SCORE[comparable.condition], 4, 20, "Condition", LABELS.condition[subject.condition], LABELS.condition[comparable.condition]);
     case "specification": {
       const result = scoreDifference(SPEC_SCORE[subject.specification], SPEC_SCORE[comparable.specification], 5, 15, "Specification", LABELS.specification[subject.specification], LABELS.specification[comparable.specification] + (comparable.specificationInferred ? " (inferred)" : ""));
-      return comparable.specificationInferred && !result.unknown ? { ...result, reason: `${result.reason} Comparable finish inferred from its advertised fittings.` } : result;
+      return result;
     }
     case "road": return scoreDifference(ROAD_SCORE[subject.road], ROAD_SCORE[comparable.road], 4, 8, "Road access", LABELS.road[subject.road], LABELS.road[comparable.road]);
     case "water": return presence(subject.reliableWater, comparable.reliableWater, 3, "A reliable water supply");
@@ -251,7 +260,7 @@ export function analyseComparable(subject: StudioProperty, comparable: StudioPro
   const months = comparable.priceDate ? monthsBetween(comparable.priceDate, valuationDate) : null;
   if (months !== null && months < -0.5) blockers.push("Dated after the valuation date.");
   if (!comparable.priceDate && comparable.kind === "asking" && valuationDate < new Date(Date.now() - 1000 * 60 * 60 * 24 * 365).toISOString().slice(0, 10)) {
-    blockers.push("A current listing cannot support a historical valuation date.");
+    blockers.push("Listed after the valuation date.");
   }
 
   const factors: FactorResult[] = FACTORS.map(factor => {
@@ -281,7 +290,7 @@ export function analyseComparable(subject: StudioProperty, comparable: StudioPro
 
   const basePrice = comparable.price ?? 0;
   const adjustedPrice = Math.round(basePrice * (1 + netPct / 100));
-  if (netPct <= -100) blockers.push("The net adjustment removes the whole price.");
+  if (netPct <= -100) blockers.push("Adjustments remove the whole price.");
 
   if (comparable.kind === "asking") flags.push("Asking price, not a completed sale");
   if (comparable.kind === "reported-sale" && !comparable.verified) flags.push("Reported sale, not independently verified");
@@ -333,7 +342,7 @@ export function reconcile(subject: StudioProperty, pool: StudioProperty[], valua
   const meanGross = n ? usable.reduce((sum, row) => sum + row.grossPct, 0) / n : 0;
   const confidence = n === 0 ? null
     : n >= 3 && dispersionPct !== null && dispersionPct <= 10 && meanGross <= 25 && saleCount >= 1 ? "high"
-      : n >= 3 && dispersionPct !== null && dispersionPct <= 20 ? "medium" : "low";
+      : n >= 3 && dispersionPct !== null && dispersionPct <= SPREAD_LIMIT ? "medium" : "low";
   const band = dispersionPct === null ? 10 : Math.min(20, Math.max(5, dispersionPct));
   const rangeLow = rounded === null ? null : Math.round(rounded * (1 - band / 100) / rounding) * rounding;
   const rangeHigh = rounded === null ? null : Math.round(rounded * (1 + band / 100) / rounding) * rounding;
@@ -341,12 +350,12 @@ export function reconcile(subject: StudioProperty, pool: StudioProperty[], valua
   const checks: StudioResult["checks"] = [];
   const check = (id: string, ok: boolean, failStatus: "warn" | "fail", label: string, detail: string) => checks.push({ id, status: ok ? "pass" : failStatus, label, detail });
   check("count", n >= 3, "fail", "At least three usable comparables", `${n} usable in the basket.`);
-  check("sale", saleCount >= 1, "warn", "At least one reported sale", saleCount ? `${saleCount} reported sale${saleCount === 1 ? "" : "s"} anchor the asking evidence.` : "Ghana has no public sale register; a reported sale anchors asking-price evidence.");
-  check("distance", usable.every(row => row.distanceKm === null || row.distanceKm <= 10), "warn", "All evidence within 10 km", "Closer evidence reflects the same sub-market.");
-  check("adjustment", usable.every(row => Math.abs(row.netPct) <= 15 && row.grossPct <= 25), "warn", "Adjustments within 15% net / 25% gross", "Heavier adjustments signal weaker comparability and need a written reason.");
-  check("recency", usable.every(row => row.monthsOld === null || row.monthsOld <= 24), "warn", "Evidence within 24 months", "Older evidence relies more heavily on the market-movement assumption.");
-  check("dispersion", dispersionPct === null || dispersionPct <= 15, "warn", "Adjusted prices agree (spread ≤ 15%)", dispersionPct === null ? "Needs at least two comparables." : `Spread of ${dispersionPct.toFixed(1)}%.`);
-  if (rounded !== null) check("bracket", prices.length > 0 && prices[0] <= rounded && prices[n - 1] >= rounded, "warn", "Value is bracketed by the evidence", "At least one comparable adjusts above, and one below, the indicated value.");
+  check("sale", saleCount >= 1, "warn", "At least one reported sale", saleCount ? `${saleCount} reported sale${saleCount === 1 ? "" : "s"} in the basket.` : "Add a reported sale where one is available.");
+  check("distance", usable.every(row => row.distanceKm === null || row.distanceKm <= 10), "warn", "All evidence within 10 km", "Prefer evidence from the same area.");
+  check("adjustment", usable.every(row => Math.abs(row.netPct) <= 15 && row.grossPct <= 25), "warn", "Adjustments within 15% net / 25% gross", "Explain heavily adjusted comparables in your rationale.");
+  check("recency", usable.every(row => row.monthsOld === null || row.monthsOld <= 24), "warn", "Evidence within 24 months", "Prefer recent evidence.");
+  check("dispersion", dispersionPct === null || dispersionPct <= SPREAD_LIMIT, "warn", "Adjusted prices agree (spread ≤ 15%)", dispersionPct === null ? "Needs at least two comparables." : `Spread of ${dispersionPct.toFixed(1)}%.`);
+  if (rounded !== null) check("bracket", prices.length > 0 && prices[0] <= rounded && prices[n - 1] >= rounded, "warn", "Value is bracketed by the evidence", "Comparables fall both above and below the indicated value.");
 
   return {
     valuationDate, rows, usableCount: n, saleCount, indicated, rounded,

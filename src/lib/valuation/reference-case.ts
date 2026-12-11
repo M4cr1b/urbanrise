@@ -19,7 +19,7 @@ export const REFERENCE_CASE: ValuationCase = {
     filename: "Capital Valuation Report -Sample.pdf",
     pageCount: 17,
     author: "Mustapha Okyere",
-    client: "Mr. Kwamena Ampofo",
+    client: "Private client (name withheld)",
     reportDate: "2024-09-27",
     opinionValue: 1_212_000,
     opinionDate: "2024-09-27",
@@ -43,7 +43,7 @@ export const REFERENCE_CASE: ValuationCase = {
     tenure: "Leasehold",
     leaseYearsTotal: 99,
     leaseYearsRemaining: 70,
-    titleClaim: "GA. 68721, Volume 91, Folio 643; lease in favour of Mr. Kwamena Ampofo, as reported",
+    titleClaim: "Registered lease in favour of the client, as reported (registry references withheld)",
     titleVerification: "Not independently verified; the supplied appendix does not contain a readable land certificate",
     images: [
       { src: "/property-photos/gbawe-capital-valuation-2024/01-urbanrise.webp", originalSrc: "/properties/gbawe-capital-valuation-2024/01.jpeg", alt: "Front exterior of the subject house in Gbawe, reproduced from the source report", caption: "Subject property · front exterior", sourcePage: 8 },

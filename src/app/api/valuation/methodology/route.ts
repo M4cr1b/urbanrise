@@ -1,9 +1,11 @@
 import { generateMethodologyPdf } from "@/lib/valuation/pdf";
+import { notFoundResponse, referenceToolsEnabled } from "@/lib/valuation/flags";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  if (!referenceToolsEnabled()) return notFoundResponse();
   const bytes = await generateMethodologyPdf();
   return new Response(new Uint8Array(bytes), { headers: {
     "Content-Type": "application/pdf",
