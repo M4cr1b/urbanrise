@@ -1,10 +1,22 @@
 import type { Metadata } from "next";
 import { TopNav } from "@/components/marketing/TopNav";
 import { SiteFooter } from "@/components/marketing/Sections";
+import { SITE, SUPPORT_MAILTO } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Legal & Terms",
+  title: "Terms & privacy",
+  description:
+    "The terms for using UrbanRise, what our listings, valuations and ratings can and cannot be relied on for, and how we handle your data under Ghana's Data Protection Act.",
 };
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-4 font-headline text-headline-md text-primary">{title}</h2>
+      {children}
+    </section>
+  );
+}
 
 export default function LegalPage() {
   return (
@@ -14,195 +26,228 @@ export default function LegalPage() {
         {/* Hero section */}
         <div className="border-b border-outline-variant bg-surface-container-lowest px-4 py-12 md:px-8 md:py-20">
           <div className="mx-auto max-w-2xl">
+            <p className="section-kicker">Terms &amp; privacy</p>
             <h1 className="mb-4 font-headline text-headline-lg text-primary">
-              Legal & Terms
+              The fine print, written plainly.
             </h1>
             <p className="text-body-md text-on-surface-variant">
-              Important disclaimers and terms governing the use of UrbanRise.
+              What you can rely on UrbanRise for, what you should always check
+              for yourself, and how we treat your information.
             </p>
           </div>
         </div>
 
         {/* Content sections */}
         <div className="mx-auto max-w-3xl px-4 py-8 md:px-8 md:py-12 space-y-8 text-body-sm text-on-surface-variant">
-          {/* Valuation disclaimer */}
-          <section>
-            <h2 className="mb-4 font-headline text-headline-md text-primary">
-              Valuation Disclaimer
-            </h2>
-            <p className="mb-3">
-              Valuations produced in the UrbanRise platform are{" "}
-              <strong>indicative estimates only</strong>. They are not:
+          <Section title="1. About these terms">
+            <p>
+              These terms apply whenever you use UrbanRise, operated as{" "}
+              {SITE.fullName}. By using the platform you agree to them. If you
+              do not agree, please do not use UrbanRise.
             </p>
-            <ul className="list-inside list-disc space-y-2 mb-3">
+          </Section>
+
+          <Section title="2. Listings are advertisements">
+            <p className="mb-3">
+              Homes on UrbanRise are advertised by independent estate agents
+              and agencies. Prices, descriptions, photographs, tenure, title
+              status and contact details are shown as the agent supplied them.
+            </p>
+            <ul className="mb-3 list-inside list-disc space-y-2">
+              <li>Every listing price is an asking price, not a sale price or a valuation.</li>
               <li>
-                Certified professional appraisals under RICS or GhIS standards
+                UrbanRise is not an estate agent, is not a party to any
+                transaction and never collects or holds deposits, fees or
+                purchase money.
               </li>
               <li>
-                Legal, financial, or investment advice
-              </li>
-              <li>
-                Suitable for formal lending, mortgage approval, or legal transactions
+                Agents are responsible for the accuracy of their listings and
+                for holding a valid licence under the Real Estate Agency Act,
+                2020 (Act 1047).
               </li>
             </ul>
             <p>
-              For any formal transaction, lending decision, or legal matter, you must
-              commission an independent professional valuation from a qualified,
-              licensed surveyor. UrbanRise valuations are for general reference and
-              due diligence only.
+              Always inspect a property in person and confirm every detail
+              with the agent, the owner and your own advisers before you
+              commit.
             </p>
-          </section>
+          </Section>
 
-          {/* Data accuracy */}
-          <section>
-            <h2 className="mb-4 font-headline text-headline-md text-primary">
-              Data Accuracy & Liability
-            </h2>
+          <Section title="3. Valuations are indicative">
             <p className="mb-3">
-              UrbanRise makes reasonable efforts to ensure data accuracy:
+              The valuation studio produces <strong>indicative estimates</strong>{" "}
+              from current asking prices and reported sales that have not been
+              independently verified. An UrbanRise valuation is not:
             </p>
-            <ul className="list-inside list-disc space-y-2 mb-3">
+            <ul className="mb-3 list-inside list-disc space-y-2">
               <li>
-                Verified properties have been physically inspected by GhIS-registered
-                surveyors
+                a valuation prepared by a registered valuer under Ghana
+                Institution of Surveyors or International Valuation Standards;
               </li>
+              <li>legal, financial, tax or investment advice;</li>
               <li>
-                Data is current as of the inspection or listing date, but may change
-              </li>
-              <li>
-                Users must independently confirm property details, title status, and
-                current market prices with agents, owners, or professionals
-              </li>
-            </ul>
-            <p className="mb-3">
-              <strong>
-                UrbanRise provides no warranty, express or implied, regarding data
-                accuracy, completeness, or fitness for any purpose.
-              </strong>{" "}
-              To the fullest extent permitted by law, UrbanRise shall not be liable for
-              any direct, indirect, incidental, special, or consequential damages
-              arising out of the use or inability to use the platform or its data.
-            </p>
-          </section>
-
-          {/* Title status */}
-          <section>
-            <h2 className="mb-4 font-headline text-headline-md text-primary">
-              Title Status
-            </h2>
-            <p className="mb-3">
-              Title status information reflects the property&apos;s registration status at
-              the time of verification:
-            </p>
-            <ul className="list-inside list-disc space-y-2 mb-3">
-              <li>
-                <strong>Registered:</strong> Registered at the Lands Commission and
-                verified at inspection
-              </li>
-              <li>
-                <strong>Pending:</strong> Title application in progress with Lands
-                Commission
-              </li>
-              <li>
-                <strong>Unregistered:</strong> No current registration; carries higher
-                risk
-              </li>
-              <li>
-                <strong>Unknown:</strong> Status not confirmed at time of listing
+                suitable for mortgage lending, loan security, court
+                proceedings, insurance, stamp duty or any other formal purpose.
               </li>
             </ul>
             <p>
-              Always independently verify title with the Lands Commission or a
-              qualified lawyer before purchase or investment.
+              A reviewer name entered in a report does not certify it. For any
+              formal purpose, instruct a qualified, registered valuer.
             </p>
-          </section>
+          </Section>
 
-          {/* Eco ratings */}
-          <section>
-            <h2 className="mb-4 font-headline text-headline-md text-primary">
-              Eco Ratings
-            </h2>
-            <p>
-              Eco ratings are assessments of whole-property sustainability and climate
-              resilience, performed by GhIS-registered surveyors at inspection. Ratings
-              reflect the property&apos;s condition at that time and may change with
-              maintenance, renovation, or damage. Ratings are informational only and
-              do not constitute environmental certification or guarantee of energy
-              performance.
-            </p>
-          </section>
-
-          {/* User conduct */}
-          <section>
-            <h2 className="mb-4 font-headline text-headline-md text-primary">
-              Acceptable Use
-            </h2>
+          <Section title="4. Title and tenure">
             <p className="mb-3">
-              You agree not to use UrbanRise to:
+              Title status is shown as the listing advertises it. UrbanRise has
+              not searched or confirmed title for any property.
             </p>
-            <ul className="list-inside list-disc space-y-2 mb-3">
+            <ul className="mb-3 list-inside list-disc space-y-2">
+              <li><strong>Registered:</strong> the listing states the title is registered with the Lands Commission.</li>
+              <li><strong>Pending:</strong> the listing states a registration application is in progress.</li>
+              <li><strong>Unregistered:</strong> the listing states there is no registered title, which usually carries more risk.</li>
+              <li><strong>Unknown:</strong> the listing does not say.</li>
+            </ul>
+            <p>
+              Before buying or leasing, ask a property lawyer to conduct an
+              official search at the Lands Commission under the Land Act, 2020
+              (Act 1036), confirm the seller&apos;s right to the land and check
+              the unexpired lease term. Non-citizens may hold a lease of no
+              more than 50 years.
+            </p>
+          </Section>
+
+          <Section title="5. Eco ratings and market figures">
+            <p className="mb-3">
+              A–G eco ratings are indicative. They are assigned from the
+              features a listing describes and are not an on-site energy
+              assessment, an environmental certificate or a guarantee of
+              running costs.
+            </p>
+            <p>
+              Neighbourhood prices are calculated from the asking prices of
+              homes currently listed on UrbanRise. Where only a few homes are
+              listed, figures can move sharply and should be read as a guide.
+            </p>
+          </Section>
+
+          <Section title="6. Professionals and suppliers">
+            <p>
+              The professionals and green building suppliers in our
+              directories are listed with the information supplied to us.
+              Their inclusion is not an endorsement or a recommendation.
+              Registration and membership details are shown as supplied, so please
+              confirm them with the relevant body, such as the Ghana
+              Institution of Surveyors, the General Legal Council or the Real
+              Estate Agency Council, before you engage anyone. Material prices
+              and carbon savings are approximate; confirm them with the
+              supplier.
+            </p>
+          </Section>
+
+          <Section title="7. Your privacy and data">
+            <p className="mb-3">
+              We respect your privacy and handle personal data in line with
+              the Data Protection Act, 2012 (Act 843).
+            </p>
+            <ul className="mb-3 list-inside list-disc space-y-2">
               <li>
-                Violate any applicable law or regulation
+                <strong>No accounts.</strong> You can use UrbanRise without
+                registering or signing in.
               </li>
               <li>
-                Scrape, automate access, or copy data without permission
+                <strong>Valuations stay with you.</strong> Valuations, notes and
+                photographs you add in the valuation studio are stored in your
+                own browser. Photographs are sent to our server only to build
+                the PDF you request and are not kept afterwards.
               </li>
               <li>
-                Harass, threaten, or harm any individual or entity
+                <strong>Preferences.</strong> Your theme choice and working
+                drafts are saved in your browser so the site remembers them.
               </li>
               <li>
-                Misrepresent identity or impersonate any person or organization
+                <strong>Messages.</strong> If you email or call us, we use what
+                you share only to respond, and we do not sell it.
               </li>
               <li>
-                Interfere with or disrupt the platform or its users
+                <strong>Agent contacts.</strong> Phone numbers on listings are
+                business contacts published by agents for enquiries about their
+                properties. Please do not use them for anything else.
               </li>
             </ul>
             <p>
-              UrbanRise reserves the right to suspend or terminate access for
-              violations.
+              To ask what we hold about you, or to have it corrected or
+              deleted, email{" "}
+              <a href={SUPPORT_MAILTO} className="text-primary hover:underline">{SITE.email}</a>.
             </p>
-          </section>
+          </Section>
 
-          {/* Data sourcing */}
-          <section>
-            <h2 className="mb-4 font-headline text-headline-md text-primary">
-              Data Sourcing
-            </h2>
+          <Section title="8. Photographs and watermarks">
             <p>
-              UrbanRise combines professionally verified property data with publicly
-              available listings and market intelligence. Verified properties are
-              sourced through independent inspections by GhIS-registered surveyors.
-              Market data is aggregated from public sources and licensed data
-              providers. All data is provided as-is for informational purposes.
+              Listing photographs belong to the agents or owners who supplied
+              them. We keep any agent watermark and add a small, transparent
+              &quot;Posted on Urban Rise&quot; caption. If you own a photograph
+              and would like it credited differently or removed, contact us.
             </p>
-          </section>
+          </Section>
 
-          {/* Changes to terms */}
-          <section>
-            <h2 className="mb-4 font-headline text-headline-md text-primary">
-              Changes to These Terms
-            </h2>
+          <Section title="9. Acceptable use">
+            <p className="mb-3">You agree not to use UrbanRise to:</p>
+            <ul className="mb-3 list-inside list-disc space-y-2">
+              <li>break any law of Ghana or any other applicable law;</li>
+              <li>scrape, bulk-download or republish our data without permission;</li>
+              <li>post or promote false, misleading or fraudulent listings;</li>
+              <li>harass, threaten or defraud agents, owners, buyers or anyone else;</li>
+              <li>impersonate any person, agency or professional body;</li>
+              <li>interfere with the platform or other people&apos;s use of it.</li>
+            </ul>
+            <p>We may suspend or block access for anyone who does.</p>
+          </Section>
+
+          <Section title="10. Our responsibility to you">
             <p>
-              UrbanRise reserves the right to modify these terms and disclaimers at
-              any time. Your continued use of the platform constitutes acceptance of
-              any changes. Please review this page periodically for updates.
+              We work hard to keep UrbanRise accurate and available, but the
+              platform and its information are provided &quot;as is&quot;, without
+              any warranty of accuracy, completeness or fitness for a
+              particular purpose. To the fullest extent the law allows,
+              UrbanRise is not liable for any loss arising from your use of,
+              or reliance on, the platform, its listings, its valuations or its
+              directories. Nothing in these terms limits any right you have
+              that cannot be excluded under the law of Ghana.
             </p>
-          </section>
+          </Section>
+
+          <Section title="11. Governing law">
+            <p>
+              These terms are governed by the laws of the Republic of Ghana,
+              and the courts of Ghana have jurisdiction over any dispute.
+            </p>
+          </Section>
+
+          <Section title="12. Changes to these terms">
+            <p>
+              We may update these terms as UrbanRise grows. The date below
+              shows the latest version; continuing to use the platform after a
+              change means you accept the updated terms.
+            </p>
+          </Section>
 
           {/* Contact */}
           <section className="border-t border-outline-variant/30 pt-8">
             <h2 className="mb-4 font-headline text-headline-md text-primary">
-              Questions?
+              Questions or concerns?
             </h2>
             <p>
-              For questions about these terms or to report a concern, contact us at
-              support@urbanrise.com or +233 (0) 24 XXX XXXX.
+              To report a suspicious listing, correct a detail or ask about
+              these terms, email{" "}
+              <a href={SUPPORT_MAILTO} className="text-primary hover:underline">{SITE.email}</a>{" "}
+              or call{" "}
+              <a href={`tel:${SITE.phone}`} className="text-primary hover:underline">{SITE.phoneDisplay}</a>.
             </p>
           </section>
 
           {/* Last updated */}
           <div className="rounded-lg bg-surface-container-lowest p-4 text-data-xs text-on-surface-variant">
-            Last updated: September 2024
+            Last updated: {SITE.lastUpdated}
           </div>
         </div>
       </main>

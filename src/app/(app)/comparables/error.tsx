@@ -9,5 +9,5 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  return <ErrorState error={error} reset={reset} scope="the comparables workbench" />;
+  return <ErrorState error={error} reset={reset} scope="your valuations" />;
 }

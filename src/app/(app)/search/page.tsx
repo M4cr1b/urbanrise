@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MODULES } from "@/lib/site";
 import { Suspense } from "react";
 import { SearchWorkspace } from "@/components/workbench/SearchWorkspace";
 import { getProperties } from "@/lib/data";
@@ -13,13 +14,14 @@ import { getProperties } from "@/lib/data";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Search",
+  title: "Homes for sale",
+  description: MODULES.search.description,
 };
 
 export default async function SearchPage() {
   const properties = await getProperties();
   return (
-    <Suspense fallback={<div className="p-8">Loading search…</div>}>
+    <Suspense fallback={<div className="p-8">Gathering homes for you…</div>}>
       <SearchWorkspace properties={properties} />
     </Suspense>
   );

@@ -40,7 +40,7 @@ test("the source reconstruction and its documents are hidden from users", async 
   }
   expect((await request.post("/api/valuation/report", { data: {} })).status()).toBe(404);
   await page.goto("/comparables/gbawe-2024?stage=comparables");
-  await expect(page.getByRole("heading", { name: "Valuation not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "We can’t find this valuation" })).toBeVisible();
   await page.goto("/search");
   await expect(page.getByRole("navigation", { name: "Valuation workflow" })).toHaveCount(0);
 });
@@ -75,21 +75,21 @@ test("a new valuation with photographs is created, compared and edited", async (
   await ready(page);
   await expect(page.locator("main img[src^='blob:']").first()).toBeVisible();
 
-  const add = page.getByRole("button", { name: /^Add .* to basket$/ });
+  const add = page.getByRole("button", { name: /^Add .* to shortlist$/ });
   for (let index = 0; index < 3; index++) await add.first().click();
-  await expect(workflow(page).getByRole("link", { name: /^Basket/ })).toContainText("3");
+  await expect(workflow(page).getByRole("link", { name: /^Shortlist/ })).toContainText("3");
   await expect(workflow(page).getByRole("link", { name: "Report" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Subject & case" }).click();
-  await page.getByRole("button", { name: "Edit subject & photographs" }).click();
+  await page.getByRole("button", { name: "The home & brief" }).click();
+  await page.getByRole("button", { name: "Edit the home & photographs" }).click();
   await page.getByRole("dialog").getByLabel("Bedrooms", { exact: true }).fill("5");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Subject details saved.")).toBeVisible();
+  await expect(page.getByText("Your changes to the home are saved.")).toBeVisible();
   await expect(page.getByText("5 bed").first()).toBeVisible();
 
   await page.reload();
   await ready(page);
-  await expect(workflow(page).getByRole("link", { name: /^Basket/ })).toContainText("3");
+  await expect(workflow(page).getByRole("link", { name: /^Shortlist/ })).toContainText("3");
   await page.goto("/comparables");
   await expect(page.getByText("House 9, Palm Close, Spintex")).toBeVisible();
   await expect(page.locator("main img[src^='blob:']").first()).toBeVisible();
@@ -100,8 +100,8 @@ test("changed adjustments need a reason, and the report carries the photographs"
   await seedCase(page);
   await page.goto(`/comparables/${CASE_ID}?stage=comparables`);
   await ready(page);
-  await page.getByRole("button", { name: "Subject & case" }).click();
-  await page.getByRole("button", { name: "Edit subject & photographs" }).click();
+  await page.getByRole("button", { name: "The home & brief" }).click();
+  await page.getByRole("button", { name: "Edit the home & photographs" }).click();
   await page.getByLabel("Choose subject photographs").setInputFiles(FIXTURES);
   await expect(page.getByRole("list", { name: "Subject photographs" }).getByRole("listitem")).toHaveCount(3);
   await page.getByRole("button", { name: "Save changes" }).click();
@@ -122,19 +122,19 @@ test("changed adjustments need a reason, and the report carries the photographs"
   await ready(page);
   const download = page.getByRole("button", { name: "Download valuation report" });
   await expect(download).toBeDisabled();
-  await expect(page.getByRole("status").filter({ hasText: "To finish" })).toContainText("Explain your changed adjustments");
+  await expect(page.getByRole("status").filter({ hasText: "Almost there" })).toContainText("why you changed the adjustments");
 
   await page.goto(`/comparables/${CASE_ID}?stage=analysis`);
   await ready(page);
   await page.getByRole("button", { name: /^Market movement for / }).first().click();
-  await page.getByPlaceholder(/Cite the evidence/).fill("Agent confirmed slower price growth for these houses.");
+  await page.getByPlaceholder(/A sentence is enough/).fill("Agent confirmed slower price growth for these houses.");
   await page.goto(`/comparables/${CASE_ID}?stage=rationale`);
   await ready(page);
-  await page.getByRole("button", { name: /Draft from analysis/ }).click();
+  await page.getByRole("button", { name: /Draft from my analysis/ }).click();
   await expect(page.getByRole("textbox", { name: "Valuation rationale" })).toHaveValue(/adjusted evidence ranges/);
   await page.goto(`/comparables/${CASE_ID}?stage=valuation`);
   await ready(page);
-  await page.getByRole("button", { name: /^Use indicated/ }).click();
+  await page.getByRole("button", { name: /^Use suggested/ }).click();
   await page.goto(`/comparables/${CASE_ID}?stage=submit`);
   await ready(page);
   await expect(page.getByText("3 included")).toBeVisible();

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MODULES } from "@/lib/site";
 import { ProfessionalsWorkspace } from "@/components/workbench/ProfessionalsWorkspace";
 import { getProfessionals } from "@/lib/data";
 
@@ -12,7 +13,8 @@ import { getProfessionals } from "@/lib/data";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Find a Professional",
+  title: MODULES.professionals.name,
+  description: MODULES.professionals.description,
 };
 
 export default async function ProfessionalsPage() {

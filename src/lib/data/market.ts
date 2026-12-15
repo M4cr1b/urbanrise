@@ -110,7 +110,7 @@ export function aggregateNationalStats(properties: Property[]): NationalStats {
   const areaCount = localityStats.length;
 
   return {
-    verifiedListings: accra.length,
+    listingCount: accra.length,
     medianGreaterAccra,
     areaCount,
   };

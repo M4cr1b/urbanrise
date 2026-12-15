@@ -45,13 +45,13 @@ export function EvidenceMap({ subject, items, analyses, selected, onToggle, onDe
     return { points, rings, scale, extent, hubs, unlocated: items.length - located.length };
   }, [items, origin]);
 
-  if (!origin || !layout) return <div className={styles.emptyBoard}><h3>Map unavailable</h3><p>Choose the subject&apos;s neighbourhood under Subject &amp; case to see the map.</p></div>;
+  if (!origin || !layout) return <div className={styles.emptyBoard}><h3>Pin your home to see the map</h3><p>Choose its neighbourhood under The home &amp; brief, and the comparables will gather around it here.</p></div>;
   const active = layout.points.find(point => point.item.id === activeId);
   const activeAnalysis = active ? analyses.get(active.item.id) : undefined;
 
   return (
     <div className={styles.mapWrap}>
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className={styles.mapSvg} role="img" aria-label={`Map of ${layout.points.length} comparables around the subject, up to ${layout.extent} km`}>
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className={styles.mapSvg} role="img" aria-label={`Map of ${layout.points.length} comparables around your home, up to ${layout.extent} km away`}>
         <defs>
           <radialGradient id="map-glow"><stop offset="0%" stopColor="var(--color-primary-fixed)" stopOpacity=".55" /><stop offset="100%" stopColor="var(--color-primary-fixed)" stopOpacity="0" /></radialGradient>
         </defs>
@@ -68,7 +68,7 @@ export function EvidenceMap({ subject, items, analyses, selected, onToggle, onDe
           const analysis = analyses.get(item.id)!;
           const isSelected = selected.has(item.id);
           return <g key={item.id} transform={`translate(${px} ${py})`} className={styles.mapPoint} data-kind={item.kind} data-selected={isSelected || undefined} data-active={item.id === activeId || undefined} data-usable={analysis.usable || undefined}
-            tabIndex={0} role="button" aria-label={`${item.address}, ${money(item.price)}, comparability ${analysis.comparability}${isSelected ? ", in basket" : ""}`}
+            tabIndex={0} role="button" aria-label={`${item.address}, ${money(item.price)}, comparability ${analysis.comparability}${isSelected ? ", shortlisted" : ""}`}
             onClick={() => setActiveId(item.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActiveId(item.id); } }}>
             {isSelected && <circle r={13} className={styles.mapSelectedRing} />}
             <circle r={4 + analysis.comparability / 18} />
@@ -86,17 +86,17 @@ export function EvidenceMap({ subject, items, analyses, selected, onToggle, onDe
         {active && activeAnalysis ? <div className={styles.mapCard}>
           <EvidenceBadge kind={active.item.kind} />
           <h3>{active.item.address}</h3>
-          <p className={styles.muted}>{getLocality(active.item.localityId)?.name ?? "Unmapped"} · {distanceText(activeAnalysis.distanceKm, activeAnalysis.sameLocality)} · {active.item.bedrooms} bed</p>
+          <p className={styles.muted}>{getLocality(active.item.localityId)?.name ?? "Neighbourhood not recognised"} · {distanceText(activeAnalysis.distanceKm, activeAnalysis.sameLocality)} · {active.item.bedrooms} bed</p>
           <dl><div><dt>Price</dt><dd>{money(active.item.price)}</dd></div><div><dt>Adjusted</dt><dd>{money(activeAnalysis.adjustedPrice)}</dd></div></dl>
           <ComparabilityMeter value={activeAnalysis.comparability} />
           {!activeAnalysis.usable && <p className={styles.blocked}>{activeAnalysis.blockers[0]}</p>}
           <div className={styles.mapCardActions}>
             <button type="button" className={styles.secondaryButton} onClick={() => onDetails(active.item.id)}>Details</button>
-            <button type="button" className={styles.primaryButton} disabled={!selected.has(active.item.id) && !activeAnalysis.usable} onClick={() => onToggle(active.item.id)}>{selected.has(active.item.id) ? <><Check aria-hidden />In basket</> : <><Plus aria-hidden />Add to basket</>}</button>
+            <button type="button" className={styles.primaryButton} disabled={!selected.has(active.item.id) && !activeAnalysis.usable} onClick={() => onToggle(active.item.id)}>{selected.has(active.item.id) ? <><Check aria-hidden />Shortlisted</> : <><Plus aria-hidden />Add to shortlist</>}</button>
           </div>
-        </div> : <div className={styles.mapCard}><h3>Select a point</h3><p className={styles.muted}>Larger points are closer matches.</p></div>}
+        </div> : <div className={styles.mapCard}><h3>Tap a home on the map</h3><p className={styles.muted}>The bigger the dot, the closer the match to your home.</p></div>}
         <ul className={styles.mapLegend}>
-          <li><span data-kind="subject" />Subject</li>
+          <li><span data-kind="subject" />Your home</li>
           <li><span data-kind="reported-sale" />Reported sale</li>
           <li><span data-kind="asking" />Asking price</li>
           <li><span data-kind="hub" />Business hub</li>

@@ -1,5 +1,5 @@
 import { PageSkeleton } from "@/components/ui/States";
 
 export default function Loading() {
-  return <PageSkeleton />;
+  return <PageSkeleton label="Working out neighbourhood prices…" />;
 }

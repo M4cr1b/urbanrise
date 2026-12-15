@@ -267,7 +267,7 @@ export function PropertySearchField({
         >
           <div className={styles.heading}>
             <span className={styles.headingIcon} aria-hidden="true"><Home size={18} /></span>
-            <div className={styles.headingCopy}><p>THE URBANRISE COLLECTION</p><h2>{value.trim() ? `Matches for “${value}”` : "Featured properties"}</h2></div>
+            <div className={styles.headingCopy}><p>Homes for sale · Greater Accra</p><h2>{value.trim() ? `Matches for “${value}”` : "Featured homes"}</h2></div>
             <span className={styles.matchCount}>{value.trim() ? resultCount : filtered.length}<span>{value.trim() ? (resultCount === 1 ? " match" : " matches") : (filtered.length === 1 ? " pick" : " picks")}</span></span>
           </div>
           <div className={styles.rows} role="presentation">

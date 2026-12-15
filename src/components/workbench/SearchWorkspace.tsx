@@ -230,10 +230,10 @@ export function SearchWorkspace({ properties }: { properties: Property[] }) {
 
   return (
     <div className={`${styles.workspace} flex min-h-full min-w-0 flex-col md:h-full`}>
-      <MobileSheet open={mobileFiltersOpen} onClose={() => setMobileFiltersOpen(false)} title="Property filters" returnFocusRef={mobileFiltersButtonRef}
+      <MobileSheet open={mobileFiltersOpen} onClose={() => setMobileFiltersOpen(false)} title="Narrow your search" returnFocusRef={mobileFiltersButtonRef}
         footer={<div className="flex items-center gap-3">
           <button type="button" onClick={() => { setF(EMPTY); setShowAll(false); }} className="min-h-12 rounded-md border border-outline-variant px-4 text-sm font-semibold text-primary">Reset filters</button>
-          <button type="button" onClick={() => setMobileFiltersOpen(false)} className="min-h-12 min-w-0 flex-1 rounded-md bg-primary px-4 text-sm font-semibold text-on-primary">Show {results.length} {results.length === 1 ? "property" : "properties"}</button>
+          <button type="button" onClick={() => setMobileFiltersOpen(false)} className="min-h-12 min-w-0 flex-1 rounded-md bg-primary px-4 text-sm font-semibold text-on-primary">Show {results.length} {results.length === 1 ? "home" : "homes"}</button>
         </div>}>
         <div className="space-y-6">
           {([
@@ -248,16 +248,16 @@ export function SearchWorkspace({ properties }: { properties: Property[] }) {
         </div>
       </MobileSheet>
       {/* --- Search and filter bar -------------------------------------------------------- */}
-      <section aria-label="Find a property" className={`search-toolbar ${styles.toolbar}`}>
+      <section aria-label="Find a home" className={`search-toolbar ${styles.toolbar}`}>
         <div className={styles.card}>
           <div className={styles.headingRow}>
             <div>
-              <p className={styles.eyebrow}><span aria-hidden="true" /> THE URBANRISE COLLECTION</p>
+              <p className={styles.eyebrow}><span aria-hidden="true" /> Homes for sale</p>
               <h1 className={styles.title}>Find a place to call <span>yours.</span></h1>
             </div>
             <div className={styles.resultCount} role="status" aria-live="polite" aria-atomic="true">
               <span className={styles.countNumber}>{results.length}</span>
-              <span>{results.length === 1 ? "property" : "properties"}<small>{showAll ? "in the collection" : activeFilterCount ? "matching your search" : "ready to explore"}</small></span>
+              <span>{results.length === 1 ? "property" : "properties"}<small>{showAll ? "on the market" : activeFilterCount ? "match your search" : "to discover"}</small></span>
             </div>
           </div>
           {/* Search row */}
@@ -295,7 +295,7 @@ export function SearchWorkspace({ properties }: { properties: Property[] }) {
               aria-pressed={showAll}
             >
               <LayoutGrid className="size-4" aria-hidden />
-              {showAll ? "Filtered" : "View All"}
+              All homes
             </button>
             <button
               type="button"
@@ -456,7 +456,7 @@ export function SearchWorkspace({ properties }: { properties: Property[] }) {
           {/* Quick browse */}
           {!showAll && (
             <div className={styles.discoverRow}>
-              <span className={styles.discoverLabel}><MapPin className="size-3.5" aria-hidden />Explore a neighbourhood</span>
+              <span className={styles.discoverLabel}><MapPin className="size-3.5" aria-hidden />Jump to a neighbourhood</span>
             <div aria-label="Quick browse locations" className={`quick-locations ${styles.locations}`}>
               {addresses.slice(0, 6).map((address) => (
                 <button
@@ -482,9 +482,9 @@ export function SearchWorkspace({ properties }: { properties: Property[] }) {
       <div className={`${styles.results} search-results flex-1 md:min-h-0 md:overflow-auto scrollbar-slim`}>
         {results.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full p-8">
-            <Heart className="size-12 mb-4 text-outline-variant opacity-50" aria-hidden />
+            <MapPin className="size-12 mb-4 text-outline-variant opacity-50" aria-hidden />
             <p className="text-center text-body-md text-on-surface-variant">
-              No properties match these filters. Try widening the search.
+              No homes match all of these filters just yet. Loosen one or two, or press Reset to see every home.
             </p>
           </div>
         ) : (
@@ -511,7 +511,7 @@ function RangeFilters({ filters, onChange }: { filters: Filters; onChange: (key:
     <legend className="mb-3 text-sm font-semibold text-primary">Bedrooms &amp; price</legend>
     {([
       ["minBeds", "Minimum bedrooms", "Any"], ["maxBeds", "Maximum bedrooms", "Any"],
-      ["minPrice", "Minimum price (GHS)", "0"], ["maxPrice", "Maximum price (GHS)", "Any"],
+      ["minPrice", "Minimum price (₵)", "0"], ["maxPrice", "Maximum price (₵)", "Any"],
     ] as const).map(([key, label, placeholder]) => <label key={key} className="min-w-0 text-xs text-on-surface-variant">{label}
       <input type="number" inputMode="numeric" min="0" value={filters[key]} onChange={event => onChange(key, event.target.value)} placeholder={placeholder} className="mt-1 min-h-11 w-full min-w-0 rounded-md border border-outline-variant bg-surface px-3 py-2 text-on-surface" />
     </label>)}
@@ -607,10 +607,8 @@ function PropertyResultCard({
         {/* Location info */}
         <div className="mb-3 border-t border-outline-variant/20 pt-2 font-data text-data-xs">
           <div className="text-on-surface-variant">
-            <span className="font-semibold text-on-surface text-data-sm">
-              {p.address}
-            </span>{" "}
-            • {p.district}
+            <span className="text-on-surface-variant">District</span>{" "}
+            <span className="font-semibold text-on-surface text-data-sm">{p.district}</span>
           </div>
         </div>
 
@@ -630,7 +628,7 @@ function PropertyResultCard({
         {p.agent && (
           <div className="mt-auto border-t border-outline-variant/20 pt-2">
             <div className="font-data text-data-xs text-on-surface-variant mb-1">
-              Agent
+              Listed by
             </div>
             <div className="font-data text-data-xs">
               <div className="font-semibold text-on-surface">{p.agent.name}</div>

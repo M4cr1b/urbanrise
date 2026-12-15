@@ -278,7 +278,8 @@ export interface LocalityStats {
 }
 
 export interface NationalStats {
-  verifiedListings: number;
+  /** Every Greater Accra listing currently on the platform. */
+  listingCount: number;
   medianGreaterAccra: number;
   areaCount: number;
 }

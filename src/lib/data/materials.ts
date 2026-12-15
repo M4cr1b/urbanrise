@@ -121,7 +121,7 @@ export const materials: GreenMaterial[] = [
     unit: "unit",
     pricePerUnit: 52_000,
     summary:
-      "Displaces the diesel generator that most Accra households still run through outages — the larger emissions saving in practice.",
+      "Displaces the diesel generator that most Accra households still run through outages, which is the larger emissions saving in practice.",
     imageUrl: "/materials/mat-006.webp",
     supplierDetail: null,
   },
@@ -169,7 +169,7 @@ export const materials: GreenMaterial[] = [
     unit: "L",
     pricePerUnit: 62,
     summary:
-      "Silicate-based, breathable, and negligible off-gassing — relevant where windows stay shut against harmattan dust.",
+      "Silicate-based, breathable, and negligible off-gassing, which matters where windows stay shut against harmattan dust.",
     imageUrl: "/materials/mat-009.webp",
     supplierDetail: null,
   },

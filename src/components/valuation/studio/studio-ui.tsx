@@ -26,13 +26,13 @@ export function Pct({ value, quiet = false }: { value: number; quiet?: boolean }
 }
 
 export function EvidenceBadge({ kind }: { kind: EvidenceKind }) {
-  const label = kind === "reported-sale" ? "Reported sale" : kind === "asking" ? "Asking price" : "Subject";
+  const label = kind === "reported-sale" ? "Reported sale" : kind === "asking" ? "Asking price" : "Your home";
   return <span className={styles.evidenceBadge} data-kind={kind}>{label}</span>;
 }
 
 export function TierBadge({ localityId }: { localityId: string | null }) {
   const locality = getLocality(localityId);
-  if (!locality) return <span className={styles.tierBadge} data-tier="0">Unmapped</span>;
+  if (!locality) return <span className={styles.tierBadge} data-tier="0">Area unknown</span>;
   return <span className={styles.tierBadge} data-tier={locality.tier}>{TIERS[locality.tier].short}</span>;
 }
 
@@ -48,6 +48,6 @@ export function ComparabilityMeter({ value, compact = false }: { value: number; 
 }
 
 export function ConfidenceBadge({ confidence }: { confidence: StudioResult["confidence"] }) {
-  if (!confidence) return <span className={styles.confidence} data-level="none">Not assessed</span>;
+  if (!confidence) return <span className={styles.confidence} data-level="none">Too little evidence yet</span>;
   return <span className={styles.confidence} data-level={confidence}>{confidence[0].toUpperCase() + confidence.slice(1)} confidence</span>;
 }

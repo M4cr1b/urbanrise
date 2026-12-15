@@ -35,9 +35,9 @@ type SortKey = "price-asc" | "price-desc" | "listings";
 /** Affordability banding, so "where can I afford" is answerable at a glance. */
 function bandOf(median: number) {
   if (median >= 2_500_000) return { label: "Premium", tone: "bg-tertiary-container text-on-tertiary-container" };
-  if (median >= 1_500_000) return { label: "Upper", tone: "bg-primary-container text-on-primary-container" };
+  if (median >= 1_500_000) return { label: "Pricier", tone: "bg-primary-container text-on-primary-container" };
   if (median >= 900_000) return { label: "Mid-range", tone: "bg-secondary-container text-on-secondary-container" };
-  return { label: "Entry-level", tone: "bg-surface-container-high text-on-surface-variant" };
+  return { label: "Most affordable", tone: "bg-surface-container-high text-on-surface-variant" };
 }
 
 export function MarketWorkspace({ markets }: { markets: LocalityStats[] }) {
@@ -72,7 +72,7 @@ export function MarketWorkspace({ markets }: { markets: LocalityStats[] }) {
 
   return (
     <div className={styles.workspace}>
-      <CollectionPanel eyebrow="THE MARKET OBSERVATORY" title={<>What homes cost in <em>{PRIMARY_REGION}</em></>} description="A clearer view of neighbourhood prices, the range of homes available, and where your budget could take you." count={rows.length} countLabel="neighbourhoods">
+      <CollectionPanel eyebrow="Neighbourhood prices" title={<>What homes really cost in <em>{PRIMARY_REGION}</em></>} description="Typical asking prices, price ranges and cedi per square metre for every neighbourhood we cover, so you know what fair looks like, and where your budget feels at home." count={rows.length} countLabel="neighbourhoods" singularLabel="neighbourhood" countSuffix="side by side" sectionLabel="Neighbourhood prices">
         <div className={styles.controls}>
           <CollectionSearch label="Search neighbourhoods" placeholder="Find a neighbourhood…" value={q} onChange={setQ} />
           <CollectionReset onClick={() => { setQ(""); setSort("price-asc"); }} />
@@ -83,7 +83,7 @@ export function MarketWorkspace({ markets }: { markets: LocalityStats[] }) {
           </select>
         </label>
         <div className={styles.filterRow + " " + styles.desktopSort}>
-          <span className={styles.filterLabel}>Explore by</span>
+          <span className={styles.filterLabel}>Sort by</span>
           {([["price-asc", "Cheapest first"], ["price-desc", "Most expensive"], ["listings", "Most listings"]] as const).map(([key, label]) => (
             <button key={key} type="button" onClick={() => setSort(key)} aria-pressed={sort === key} className={styles.chip}>{label}</button>
           ))}
@@ -95,26 +95,26 @@ export function MarketWorkspace({ markets }: { markets: LocalityStats[] }) {
           <HeadlineTile
             icon={Home}
             figure={formatCediCompact(summary.typical)}
-            label="Typical home price"
-            plain="Half of neighbourhoods cost more than this, half cost less."
+            label="Typical asking price"
+            plain="The middle of the market: half our neighbourhoods typically ask more, half ask less."
           />
           <HeadlineTile
             icon={Leaf}
             figure={summary.cheapest.locality}
-            label="Most affordable area"
-            plain={`Homes here typically cost ${formatCediCompact(summary.cheapest.medianPrice)}.`}
+            label="Gentlest on the pocket"
+            plain={`Homes here typically ask around ${formatCediCompact(summary.cheapest.medianPrice)}.`}
           />
           <HeadlineTile
             icon={TrendingUp}
             figure={summary.mostActive.locality}
-            label="Most homes listed"
-            plain={`${summary.mostActive.listings} homes currently on the market.`}
+            label="Most choice"
+            plain={`${summary.mostActive.listings} homes on the market right now.`}
           />
           <HeadlineTile
             icon={Search}
             figure={summary.totalListings.toLocaleString("en-GH")}
             label="Homes on the market"
-            plain={`Across ${markets.length} neighbourhoods we track.`}
+            plain={`Spread across ${markets.length} neighbourhoods.`}
           />
         </div>
       )}
@@ -127,18 +127,25 @@ export function MarketWorkspace({ markets }: { markets: LocalityStats[] }) {
 
       {rows.length === 0 && (
         <p className={styles.empty}>
-          No neighbourhood matches &quot;{q}&quot;.
+          We don&apos;t cover &quot;{q}&quot; yet. Try another neighbourhood, or press Reset to see them all.
         </p>
       )}
 
       <p className={styles.note}>
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-        Figures are calculated from live UrbanRise listings. Areas with few homes
-        show a wider price range and a smaller sample — treat those figures as
-        indicative, not definitive.
+        Every figure comes from the asking prices of homes listed on UrbanRise
+        today, not completed sales. Where only a few homes are listed, one
+        unusual property can swing the numbers, so read those as a starting
+        point, not a verdict.
       </p>
     </div>
   );
+}
+
+/** "Compound House" → "compound houses", "Villa" → "villas". */
+function pluralType(type: string) {
+  const lower = type.toLowerCase();
+  return lower.endsWith("s") || lower.endsWith("sh") || lower.endsWith("ch") ? `${lower}es` : `${lower}s`;
 }
 
 function HeadlineTile({
@@ -184,7 +191,7 @@ function LocalityCard({ market: m }: { market: LocalityStats }) {
         {formatCediCompact(m.medianPrice)}
       </p>
       <p className="mb-4 text-[13px] text-on-surface-variant">
-        typical price · based on {m.listings} home{m.listings === 1 ? "" : "s"}
+        typical asking price · from {m.listings} home{m.listings === 1 ? "" : "s"}
       </p>
 
       <PriceRangeBar min={m.minPrice} median={m.medianPrice} max={m.maxPrice} />
@@ -202,13 +209,13 @@ function LocalityCard({ market: m }: { market: LocalityStats }) {
                     ? ` (${m.pricePerSqmSampleSize} of ${m.listings})`
                     : ""
                 }`
-              : "Not enough data"}
+              : "Too few sizes listed"}
           </dd>
         </div>
         <div>
           <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-on-surface-variant">
             <Leaf className="size-3.5" aria-hidden />
-            Typical rating
+            Typical eco rating
           </dt>
           <dd className="font-data text-data-sm font-semibold text-on-surface">
             {m.commonEcoRating}
@@ -222,7 +229,7 @@ function LocalityCard({ market: m }: { market: LocalityStats }) {
           {Object.keys(m.typeMix).length > 0 && (
             <>
               {" · "}
-              <span>mostly {Object.entries(m.typeMix).sort((a, b) => b[1] - a[1])[0][0]}s</span>
+              <span>mostly {pluralType(Object.entries(m.typeMix).sort((a, b) => b[1] - a[1])[0][0])}</span>
             </>
           )}
         </div>

@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Leaf } from "lucide-react";
+import { MODULES } from "@/lib/site";
 import { useValuationDraft } from "@/components/valuation/valuation-draft";
 import { useStudioDraftSummary } from "@/components/valuation/studio/studio-store";
 import { STAGE_TITLES, STUDIO_STAGES, parseStage, type StudioStage } from "@/lib/valuation/studio/stages";
 
 /**
- * The valuation workflow across the dark top bar: Comparables, Basket, Analysis,
- * Rationale, Valuation, Report, with the basket count as a badge.
+ * The valuation workflow across the dark top bar: Compare, Shortlist, Adjust,
+ * Explain, Value, Report, with the shortlist count as a badge.
  *
  * Shown only inside a valuation (`/comparables/<case>`). Bare `/comparables?stage=`
  * is the internal source reconstruction, reachable only when that tool is enabled.
@@ -72,9 +73,10 @@ export function WorkbenchBrand() {
 
 export function MobileModuleTitle() {
   const pathname = usePathname();
-  const title = pathname.startsWith("/property/") ? "Property details" : pathname.startsWith("/comparables/") ? "Valuation" : ({
-    "/search": "Property search", "/comparables": "Valuations", "/market": "Market insights",
-    "/professionals": "Professionals", "/green-hub": "Green building",
+  // Short names: this sits beside the brand and theme button on a 320px phone.
+  const title = pathname.startsWith("/property/") ? "Home details" : pathname.startsWith("/comparables/") ? "Valuation" : ({
+    [MODULES.search.href]: "Find a home", [MODULES.valuation.href]: "Valuations", [MODULES.market.href]: "Prices",
+    [MODULES.professionals.href]: MODULES.professionals.shortName, [MODULES.greenHub.href]: MODULES.greenHub.shortName,
   } as Record<string, string>)[pathname];
   return <span className="ml-auto min-w-0 text-right text-xs font-medium text-primary-fixed-dim md:hidden">{title}</span>;
 }

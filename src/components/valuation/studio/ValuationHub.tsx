@@ -18,10 +18,10 @@ import { TierBadge } from "./studio-ui";
 import styles from "./Studio.module.css";
 
 const STEPS = [
-  ["Describe the subject", "Location, accommodation, tenure, services and photographs."],
-  ["Choose comparables", "Compare sales and current listings side by side."],
-  ["Review adjustments", "Check each difference and set your figure."],
-  ["Download the report", "A complete valuation report with photographs."],
+  ["Describe the home", "Where it is, its rooms, size, tenure, title, facilities and your photographs."],
+  ["Compare and shortlist", "Line it up against nearby listings and reported sales, then keep the closest three or more."],
+  ["Adjust and explain", "See how each comparable is adjusted to match your home, change what you disagree with, and say why."],
+  ["Value and download", "Settle on your figure and download a full report, photographs included."],
 ] as const;
 
 export function ValuationHub({ listingCount }: { listingCount: number }) {
@@ -39,11 +39,11 @@ export function ValuationHub({ listingCount }: { listingCount: number }) {
     try {
       const copy = JSON.parse(await file.text());
       const id = importStudioCase(copy);
-      if (!id) { setNotice("This file is not an UrbanRise valuation working copy."); return; }
+      if (!id) { setNotice("That file isn’t a saved UrbanRise valuation. Choose a .json file saved from the valuation studio."); return; }
       if (Array.isArray(copy.photos)) await importPhotos(id, copy.photos);
       router.push(`/comparables/${id}?stage=analysis`);
     } catch {
-      setNotice("The working copy could not be read.");
+      setNotice("We couldn’t open that file. It may be damaged, so try saving a fresh copy and opening it again.");
     } finally {
       if (importRef.current) importRef.current.value = "";
     }
@@ -51,13 +51,13 @@ export function ValuationHub({ listingCount }: { listingCount: number }) {
 
   return (
     <div className={`${panel.workspace} ${styles.hub}`}>
-      <CollectionPanel eyebrow="THE VALUATION STUDIO" title={<>Value a <em>property</em></>} count={cases.length} countLabel="valuations"
-        description={`Compare a subject with reported sales and ${listingCount} current listings across Greater Accra, review the adjustments and download a complete valuation report.`}>
+      <CollectionPanel eyebrow="Valuation studio" title={<>Value a <em>property</em></>} count={cases.length} countLabel="valuations" singularLabel="valuation" countSuffix="in this browser" sectionLabel="Your valuations"
+        description={`Put a home beside ${listingCount} current listings and reported sales across Greater Accra, weigh every difference, and walk away with an indicative valuation report you can download.`}>
         <div className={panel.controls}>
           <CollectionSearch label="Search your valuations" placeholder="Address, area or client" value={query} onChange={setQuery} />
           <Link className={styles.primaryButton} href="/comparables/new"><FilePlus2 aria-hidden />New valuation</Link>
-          <button type="button" className={styles.secondaryButton} onClick={() => importRef.current?.click()}><FileUp aria-hidden />Open a saved copy</button>
-          <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={event => void importCopy(event.target.files?.[0])} aria-label="Open a saved valuation working copy" />
+          <button type="button" className={styles.secondaryButton} onClick={() => importRef.current?.click()}><FileUp aria-hidden />Open a saved valuation</button>
+          <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={event => void importCopy(event.target.files?.[0])} aria-label="Choose a saved valuation file" />
         </div>
       </CollectionPanel>
 
@@ -66,9 +66,9 @@ export function ValuationHub({ listingCount }: { listingCount: number }) {
       <ol className={styles.howItWorks} aria-label="How it works">{STEPS.map(([title, text], index) => <li key={title}><span>{index + 1}</span><div><strong>{title}</strong><p>{text}</p></div></li>)}</ol>
 
       {hydrated && cases.length === 0
-        ? <EmptyState icon={House} title="No valuations yet" body="Start with the subject property. Your valuations are saved in this browser." action={{ href: "/comparables/new", label: "New valuation" }} />
+        ? <EmptyState icon={House} title="No valuations yet" body="Start by describing the home you want to value. Everything stays private in this browser until you choose to download or save it." action={{ href: "/comparables/new", label: "New valuation" }} />
         : <div className={panel.grid}>{visible.map(item => <CaseCard key={item.id} valuation={item} />)}</div>}
-      {hydrated && cases.length > 0 && visible.length === 0 && <p className={panel.empty}>No valuations match “{query}”.</p>}
+      {hydrated && cases.length > 0 && visible.length === 0 && <p className={panel.empty}>None of your valuations match “{query}”.</p>}
     </div>
   );
 }
@@ -87,8 +87,8 @@ function CaseCard({ valuation }: { valuation: StudioCase }) {
         <span className="absolute left-3 top-3 inline-flex items-center rounded-full bg-black/60 px-2.5 py-1 font-data text-[10px] font-semibold text-white">{valuation.purpose}</span>
       </div>
       <div className="property-card-body relative flex flex-1 flex-col">
-        <div className="property-card-price mb-1 text-primary">{summary.opinion !== null ? formatCedi(summary.opinion) : "Not yet valued"}</div>
-        <div className="mb-2 font-data text-data-xs text-on-surface-variant">{summary.opinion !== null ? "Market value" : "Valuation in progress"}</div>
+        <div className="property-card-price mb-1 text-primary">{summary.opinion !== null ? formatCedi(summary.opinion) : "Not valued yet"}</div>
+        <div className="mb-2 font-data text-data-xs text-on-surface-variant">{summary.opinion !== null ? "Your opinion of market value" : "In progress"}</div>
         <div className="property-card-address mb-3 line-clamp-2 text-on-surface">{subject.address}</div>
         <div className="mb-3 flex items-center gap-3 border-t border-outline-variant/20 pt-3 font-data text-data-xs text-on-surface-variant">
           <span className="flex items-center gap-1"><BedDouble className="size-3.5 text-secondary" aria-hidden /> {subject.bedrooms}</span>
@@ -101,7 +101,7 @@ function CaseCard({ valuation }: { valuation: StudioCase }) {
         </div>
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-outline-variant/20 font-data text-data-xs text-on-surface-variant">
           <span className="flex items-center gap-1"><CalendarDays className="size-3.5" aria-hidden />{formatRecordDate(valuation.valuationDate)}</span>
-          <span className="flex items-center gap-1"><ClipboardList className="size-3.5" aria-hidden />{summary.count} in basket</span>
+          <span className="flex items-center gap-1"><ClipboardList className="size-3.5" aria-hidden />{summary.count} shortlisted</span>
           <span className="flex items-center gap-1 font-semibold text-primary">{summary.savedAt ? "Continue" : "Open"}<ArrowRight className="size-3.5" aria-hidden /></span>
         </div>
       </div>

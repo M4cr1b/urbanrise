@@ -9,7 +9,7 @@ const acknowledgement = (page: Page) => page.getByRole("checkbox", { name: /^I h
 const exportButton = (page: Page) => page.getByRole("button", { name: "Download valuation PDF", exact: true });
 const comparison = (page: Page) => page.getByRole("table", { name: "Comparable property comparison", exact: true });
 const comparisonRegion = (page: Page) => page.getByRole("region", { name: "Property comparison", exact: true });
-const basket = (page: Page) => page.getByRole("navigation", { name: "Valuation workflow" }).getByRole("link", { name: /^Basket/ });
+const basket = (page: Page) => page.getByRole("navigation", { name: "Valuation workflow" }).getByRole("link", { name: /^Shortlist/ });
 
 function comparisonRow(page: Page, label: string) {
   const table = comparison(page);

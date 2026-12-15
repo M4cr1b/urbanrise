@@ -73,7 +73,7 @@ export function NewValuationForm({ existing, onSaved }: { existing?: StudioCase;
         floodRisk: form.flood === "area" ? null : form.flood === "yes", source: "Valuer's inspection",
       },
     });
-    if (!valuation) { setErrors(["Some details could not be saved. Check the values entered."]); return; }
+    if (!valuation) { setErrors(["We couldn’t save those details. Please check the highlighted values and try again."]); return; }
     saveStudioCase(valuation);
     if (onSaved) onSaved(); else router.push(`/comparables/${valuation.id}?stage=comparables`);
   }
@@ -84,11 +84,11 @@ export function NewValuationForm({ existing, onSaved }: { existing?: StudioCase;
       {!editing && <header className={styles.formHead}>
         <Link className={styles.backLink} href="/comparables"><ArrowLeft aria-hidden />All valuations</Link>
         <h1>New valuation</h1>
-        <p className={styles.muted}>Describe the property as inspected. Choose “Unknown” for anything you have not confirmed.</p>
+        <p className={styles.muted}>Tell us about the home as you found it. If you haven’t confirmed something, choose “Unknown”. Honest gaps make a stronger valuation than guesses.</p>
       </header>}
       {errors.length > 0 && <div className={styles.requirements} role="alert"><p><CircleAlert aria-hidden />Check these details</p><ul>{errors.map(error => <li key={error}>{error}</li>)}</ul></div>}
 
-      <Section icon={<ScrollText aria-hidden />} title="Instruction">
+      <Section icon={<ScrollText aria-hidden />} title="The brief">
         <Field label="Purpose"><select value={form.purpose} onChange={event => set("purpose", event.target.value)}>{PURPOSES.map(item => <option key={item}>{item}</option>)}</select></Field>
         <Field label="Client (optional)"><input value={form.client} maxLength={120} onChange={event => set("client", event.target.value)} placeholder="e.g. lender or owner" /></Field>
         <Field label="Date of valuation"><input type="date" value={form.valuationDate} max={today} onChange={event => set("valuationDate", event.target.value || today)} /></Field>
@@ -123,7 +123,7 @@ export function NewValuationForm({ existing, onSaved }: { existing?: StudioCase;
 
       <Section icon={<Landmark aria-hidden />} title="Tenure & title">
         <Field label="Tenure" wide group><Segmented value={form.tenure} onChange={value => set("tenure", value)} options={[["leasehold", "Leasehold"], ["freehold", "Freehold"], ["customary", "Customary"], ["unknown", "Unknown"]]} /></Field>
-        <Field label="Remaining lease term (years)" hint="Non-Ghanaians: maximum 50-year lease."><input type="number" min={1} max={999} disabled={form.tenure === "freehold"} value={form.leaseYearsRemaining} onChange={event => set("leaseYearsRemaining", event.target.value)} /></Field>
+        <Field label="Remaining lease term (years)" hint="Leases to non-citizens are limited to 50 years."><input type="number" min={1} max={999} disabled={form.tenure === "freehold"} value={form.leaseYearsRemaining} onChange={event => set("leaseYearsRemaining", event.target.value)} /></Field>
         <Field label="Title documents" wide group><Segmented value={form.title} onChange={value => set("title", value)} options={[["land-title-certificate", "Land Title Certificate"], ["registered-deed", "Registered deed"], ["indenture", "Indenture only"], ["allocation", "Allocation note"], ["unknown", "Unknown"]]} /></Field>
       </Section>
 

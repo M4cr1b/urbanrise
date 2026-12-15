@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AlertTriangle, RotateCw } from "lucide-react";
+import { SITE } from "@/lib/site";
 
 /**
  * What the user sees when a screen fails to load.
@@ -33,8 +34,8 @@ export function ErrorState({
         We couldn&apos;t load {scope}
       </h1>
       <p className="mb-6 text-body-md text-on-surface-variant">
-        This is usually a brief interruption reaching our data. Trying again
-        will often be enough.
+        Something interrupted us on the way, but it&apos;s usually brief. Give it
+        another try, and if it keeps happening, let us know at {SITE.email}.
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-3">
@@ -54,7 +55,7 @@ export function ErrorState({
         </Link>
       </div>
 
-      <details className="mt-8 w-full text-left">
+      {process.env.NODE_ENV !== "production" && <details className="mt-8 w-full text-left">
         <summary className="cursor-pointer font-data text-data-sm text-outline hover:text-on-surface-variant">
           Technical detail
         </summary>
@@ -62,7 +63,7 @@ export function ErrorState({
           {error.message}
           {error.digest ? `\n\ndigest: ${error.digest}` : ""}
         </pre>
-      </details>
+      </details>}
     </div>
   );
 }

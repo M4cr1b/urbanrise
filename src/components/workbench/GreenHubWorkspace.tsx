@@ -50,9 +50,9 @@ const CATEGORY_META: Record<
 > = {
   Structure: { icon: Building2, blurb: "Walls, blocks and framing" },
   Roofing: { icon: Home, blurb: "Sheets, tiles and coverings" },
-  Insulation: { icon: Thermometer, blurb: "Keeps interiors cooler" },
-  Energy: { icon: Sun, blurb: "Solar, batteries and backup" },
-  Water: { icon: Droplets, blurb: "Harvesting and recycling" },
+  Insulation: { icon: Thermometer, blurb: "Keeps the Accra heat outside" },
+  Energy: { icon: Sun, blurb: "Solar, batteries and backup for outages" },
+  Water: { icon: Droplets, blurb: "Rainwater harvesting and recycling" },
   Finishes: { icon: Paintbrush, blurb: "Paints, floors and surfaces" },
 };
 
@@ -104,13 +104,13 @@ export function GreenHubWorkspace({ materials }: { materials: GreenMaterial[] })
 
   return (
     <div className={styles.workspace}>
-      <CollectionPanel eyebrow="THE GREEN BUILDING COLLECTION" title={<>Green Building <em>Materials</em></>} description={<>Explore sustainable materials and find their suppliers in {PRIMARY_REGION}. Thoughtful choices for the spaces you build.</>} count={results.length} countLabel="materials">
+      <CollectionPanel eyebrow="Green Building Hub" title={<>Build lighter, <em>live cooler</em></>} description={<>Lower-carbon blocks, roofing, insulation, solar and water systems, with how much carbon each one saves, what it costs, and the {PRIMARY_REGION} suppliers you can call today.</>} count={results.length} countLabel="materials" singularLabel="material" countSuffix="to build with" sectionLabel="Green building materials">
         <div className={styles.controls}>
           <CollectionSearch label="Search materials" placeholder="Materials, suppliers or ideas…" value={q} onChange={setQ} />
           <CollectionReset onClick={() => { setQ(""); setCategory("All"); }} />
         </div>
         <div aria-label="Material categories" className={styles.filterRow}>
-          <span className={styles.filterLabel}>Explore</span>
+          <span className={styles.filterLabel}>Category</span>
           <button type="button" onClick={() => setCategory("All")} aria-pressed={category === "All"} className={styles.chip}><Leaf className="size-3.5" aria-hidden />Everything</button>
           {CATEGORIES.map(c => {
             const { icon: Icon, blurb } = CATEGORY_META[c];
@@ -124,8 +124,8 @@ export function GreenHubWorkspace({ materials }: { materials: GreenMaterial[] })
       {results.length === 0 ? (
         <EmptyState
           icon={Leaf}
-          title="No materials match"
-          body="Try a different category, or clear the search to see everything available in Greater Accra."
+          title="Nothing matches that just yet"
+          body="Try another category or a simpler search word, or see every material we stock information on across Greater Accra."
           action={{ href: "/green-hub", label: "Show all materials" }}
         />
       ) : (
@@ -279,7 +279,7 @@ function MaterialCard({ material: m }: { material: GreenMaterial }) {
 
           {!supplier?.phone && !supplier?.email && (
             <p className="mt-2 font-data text-[11px] text-outline">
-              Contact details not yet on file for this supplier.
+              We&apos;re still gathering this supplier&apos;s contact details.
             </p>
           )}
         </div>

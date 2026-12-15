@@ -31,11 +31,11 @@ const sora = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "UrbanRise Ghana — Residential Property & Market Intelligence",
+    default: "UrbanRise Ghana | Homes, prices and valuations across Greater Accra",
     template: "%s · UrbanRise Ghana",
   },
   description:
-    "Ghana's integrated residential property information and market intelligence platform. Verified listings, comparable evidence for valuation, estate professionals and a green building materials hub.",
+    "Find homes for sale across Greater Accra, see what each neighbourhood really costs, build an indicative valuation from local evidence, and reach estate professionals and green building suppliers, all in one place.",
 };
 
 export const viewport: Viewport = {

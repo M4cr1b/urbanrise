@@ -2,15 +2,22 @@ import { Search, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import styles from "./CollectionPanel.module.css";
 
-export function CollectionPanel({ eyebrow, title, description, count, countLabel, children }: {
+export function CollectionPanel({ eyebrow, title, description, count, countLabel, singularLabel, countSuffix, sectionLabel, children }: {
   eyebrow: string;
   title: ReactNode;
   description: ReactNode;
   count: number;
+  /** Plural noun beside the count, e.g. "materials". */
   countLabel: string;
+  /** Singular noun for a count of one, e.g. "material". */
+  singularLabel: string;
+  /** A short phrase under the count that fits this module, e.g. "to choose from". */
+  countSuffix: string;
+  /** Accessible name for the whole section. */
+  sectionLabel: string;
   children: ReactNode;
 }) {
-  return <section className={styles.panel} aria-label={countLabel + " collection"}>
+  return <section className={styles.panel} aria-label={sectionLabel}>
     <header className={styles.heading}>
       <div className={styles.headingCopy}>
         <p className={styles.eyebrow}><span aria-hidden="true" />{eyebrow}</p>
@@ -18,7 +25,7 @@ export function CollectionPanel({ eyebrow, title, description, count, countLabel
         <p className={styles.description}>{description}</p>
       </div>
       <div className={styles.count} role="status" aria-live="polite" aria-atomic="true">
-        <strong>{count}</strong><span>{count === 1 ? countLabel.replace(/s$/, "") : countLabel}<small>ready to explore</small></span>
+        <strong>{count}</strong><span>{count === 1 ? singularLabel : countLabel}<small>{countSuffix}</small></span>
       </div>
     </header>
     {children}

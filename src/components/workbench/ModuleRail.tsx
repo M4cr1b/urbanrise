@@ -12,6 +12,7 @@ import {
   Search,
   Users,
 } from "lucide-react";
+import { MODULES as SITE_MODULES } from "@/lib/site";
 
 /**
  * The far-left module rail.
@@ -22,17 +23,17 @@ import {
  */
 
 const MODULES = [
-  { href: "/search", label: "Search", icon: Search },
-  { href: "/comparables", label: "Comparables", mobileLabel: "Compare", icon: Columns3 },
-  { href: "/market", label: "Market", icon: LineChart },
-  { href: "/professionals", label: "Professionals", mobileLabel: "Experts", icon: Users },
-  { href: "/green-hub", label: "Green Hub", icon: Leaf },
+  { href: SITE_MODULES.search.href, label: SITE_MODULES.search.shortName, icon: Search },
+  { href: SITE_MODULES.valuation.href, label: SITE_MODULES.valuation.shortName, mobileLabel: "Value", icon: Columns3 },
+  { href: SITE_MODULES.market.href, label: SITE_MODULES.market.shortName, icon: LineChart },
+  { href: SITE_MODULES.professionals.href, label: SITE_MODULES.professionals.shortName, mobileLabel: "Experts", icon: Users },
+  { href: SITE_MODULES.greenHub.href, label: SITE_MODULES.greenHub.shortName, icon: Leaf },
 ];
 
 const UTILITIES = [
   { href: "/help", label: "Help", icon: HelpCircle },
   { href: "/about", label: "About", icon: Info },
-  { href: "/legal", label: "Legal", icon: ScrollText },
+  { href: "/legal", label: "Terms", icon: ScrollText },
 ];
 
 /** Shared by both layouts so "which module am I in" cannot drift between them. */
@@ -56,7 +57,7 @@ export function ModuleTabBar() {
 
   return (
     <nav
-      aria-label="Modules"
+      aria-label="Main sections"
       className="module-tab-bar border-t border-white/10 bg-chrome pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
     >
       <ul className="grid grid-cols-5">
@@ -98,7 +99,7 @@ export function ModuleRail() {
 
   return (
     <nav
-      aria-label="Modules"
+      aria-label="Main sections"
       className="module-rail flex w-[84px] shrink-0 flex-col justify-between border-r border-white/10 bg-chrome py-2"
     >
       <ul className="flex flex-col">

@@ -129,7 +129,7 @@ export function Gallery({
             >
               <Image
                 src={src}
-                alt={`${alt} — photograph ${i + 1} of ${count}`}
+                alt={`${alt}, photograph ${i + 1} of ${count}`}
                 fill
                 priority={i === 0}
                 quality={90}
@@ -199,7 +199,7 @@ export function Gallery({
         <dialog
           ref={dialogRef}
           aria-modal="true"
-          aria-label={`${alt} — photograph ${index + 1} of ${count}`}
+          aria-label={`${alt}, photograph ${index + 1} of ${count}`}
           className="fixed inset-0 m-0 flex h-dvh w-full max-h-none max-w-none flex-col border-0 bg-black/95 p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white backdrop:bg-black/95"
           onCancel={(event) => { event.preventDefault(); setExpanded(false); }}
         >
@@ -229,7 +229,7 @@ export function Gallery({
           >
             <Image
               src={images[index]}
-              alt={`${alt} — photograph ${index + 1} of ${count}`}
+              alt={`${alt}, photograph ${index + 1} of ${count}`}
               fill
               quality={90}
               sizes="100vw"

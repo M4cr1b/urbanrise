@@ -2,18 +2,19 @@ import { AlertCircle } from "lucide-react";
 
 export function SafetyNotice() {
   const tips = [
-    "It's safer not to pay ahead for inspections",
-    "Ask friends or somebody you trust to accompany you for viewing",
-    "Look around the apartment to ensure it meets your expectations",
-    "Don't pay beforehand if they won't let you move in immediately",
-    "Verify that the account details belong to the right property owner before initiating payment",
+    "Never pay a fee just to view a property.",
+    "Take a friend or someone you trust with you to every viewing.",
+    "Walk through the whole home and its surroundings, and check it matches the listing.",
+    "Before paying anything, ask a lawyer to run an official search at the Lands Commission to confirm who owns the land.",
+    "Check that the agent is licensed by the Real Estate Agency Council.",
+    "Only transfer money to an account you have confirmed belongs to the owner or their lawful representative, and always get a receipt.",
   ];
 
   return (
     <section className="mt-6 rounded-md border border-orange-200 bg-orange-50 p-5">
       <h2 className="mb-4 flex items-center gap-2 font-headline text-headline-md text-orange-900">
         <AlertCircle className="size-5" aria-hidden />
-        Safety Tips for Viewing & Payment
+        Stay safe when viewing and paying
       </h2>
       <ul className="space-y-2">
         {tips.map((tip, idx) => (

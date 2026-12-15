@@ -47,11 +47,11 @@ export function CardGridSkeleton({ count = 6 }: { count?: number }) {
 }
 
 /** Full-page placeholder for the workbench modules. */
-export function PageSkeleton() {
+export function PageSkeleton({ label = "Just a moment while we get things ready…" }: { label?: string }) {
   return (
     <div className="p-6 md:p-8">
       <div role="status" aria-live="polite" aria-busy="true">
-        <span className="sr-only">Loading…</span>
+        <span className="sr-only">{label}</span>
         <Skeleton className="mb-3 h-8 w-64" />
         <Skeleton className="mb-8 h-4 w-96 max-w-full" />
       </div>

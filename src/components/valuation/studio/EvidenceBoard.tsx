@@ -76,11 +76,11 @@ export function EvidenceBoard({ subject, pool, analyses, selectedIds, basketOnly
   const filterPanel = <FilterPanel filters={filters} setFilters={setFilters} subjectTier={!!subjectLocality} />;
 
   return (
-    <section className={styles.board} aria-label={basketOnly ? "Basket" : "Comparable evidence"}>
+    <section className={styles.board} aria-label={basketOnly ? "Your shortlist" : "Comparable evidence"}>
       {!basketOnly && <aside className={styles.filterRail} aria-label="Evidence filters">{filterPanel}</aside>}
       <div className={styles.boardMain}>
         <div className={styles.boardToolbar}>
-          <label className={styles.searchField}><Search aria-hidden /><input value={query} onChange={event => setQuery(event.target.value)} placeholder={basketOnly ? "Search your basket" : "Search address, area or agent"} aria-label="Search comparables" /></label>
+          <label className={styles.searchField}><Search aria-hidden /><input value={query} onChange={event => setQuery(event.target.value)} placeholder={basketOnly ? "Search your shortlist" : "Search address, area or agent"} aria-label="Search comparables" /></label>
           {!basketOnly && <button type="button" className={styles.filterButton} onClick={() => setFiltersOpen(true)}><Filter aria-hidden />Filters{activeFilters > 0 && <span className={styles.countBadge}>{activeFilters}</span>}</button>}
           <label className={styles.sortField}><ArrowDownUp aria-hidden /><span className="sr-only">Sort by</span><select value={sort} onChange={event => setSort(event.target.value as Sort)} aria-label="Sort comparables">
             <option value="comparability">Most comparable</option><option value="distance">Nearest</option><option value="recent">Most recent</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option>
@@ -89,15 +89,15 @@ export function EvidenceBoard({ subject, pool, analyses, selectedIds, basketOnly
             <button type="button" aria-pressed={view === "columns"} onClick={() => setView("columns")}><Columns3 aria-hidden />Columns</button>
             <button type="button" aria-pressed={view === "map"} onClick={() => setView("map")}><MapIcon aria-hidden />Map</button>
           </div>
-          <p className={styles.resultCount} aria-live="polite"><strong>{visible.length}</strong> {basketOnly ? "in basket" : `of ${pool.length} shown`}</p>
+          <p className={styles.resultCount} aria-live="polite"><strong>{visible.length}</strong> {basketOnly ? "shortlisted" : `of ${pool.length} shown`}</p>
         </div>
 
-        {visible.length === 0 ? <div className={styles.emptyBoard}><CircleAlert aria-hidden /><h3>{basketOnly ? "Your basket is empty" : "No comparables match these filters"}</h3><p>{basketOnly ? "Add at least three comparables from the evidence board." : "Widen the radius or neighbourhood class, or include asking prices."}</p>{!basketOnly && <button type="button" className={styles.secondaryButton} onClick={() => { setFilters(DEFAULT_FILTERS); setQuery(""); }}>Reset filters</button>}</div>
+        {visible.length === 0 ? <div className={styles.emptyBoard}><CircleAlert aria-hidden /><h3>{basketOnly ? "Your shortlist is empty" : "No comparables match these filters"}</h3><p>{basketOnly ? "Head back to Compare and add at least three homes that resemble yours." : "Try a wider radius, any neighbourhood class, or include asking prices."}</p>{!basketOnly && <button type="button" className={styles.secondaryButton} onClick={() => { setFilters(DEFAULT_FILTERS); setQuery(""); }}>Reset filters</button>}</div>
           : view === "map" ? <EvidenceMap subject={subject} items={visible} analyses={analyses} selected={selected} onToggle={onToggle} onDetails={onDetails} />
             : <EvidenceColumns subject={subject} items={visible} analyses={analyses} selected={selected} onToggle={onToggle} onDetails={onDetails} onPhotos={onPhotos} />}
         {footer}
       </div>
-      <MobileSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filter evidence" footer={<button type="button" className={styles.primaryButton} onClick={() => setFiltersOpen(false)}>Show {visible.length} comparables</button>}>{filterPanel}</MobileSheet>
+      <MobileSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Narrow the comparables" footer={<button type="button" className={styles.primaryButton} onClick={() => setFiltersOpen(false)}>Show {visible.length} comparables</button>}>{filterPanel}</MobileSheet>
     </section>
   );
 }
@@ -109,9 +109,9 @@ function FilterPanel({ filters, setFilters, subjectTier }: { filters: Filters; s
       <fieldset><legend>Evidence</legend>
         <label className={styles.checkRow}><input type="checkbox" checked={filters.sales} onChange={event => set({ sales: event.target.checked })} /><span>Reported sales</span></label>
         <label className={styles.checkRow}><input type="checkbox" checked={filters.asking} onChange={event => set({ asking: event.target.checked })} /><span>Asking prices</span></label>
-        <label className={styles.checkRow}><input type="checkbox" checked={filters.usableOnly} onChange={event => set({ usableOnly: event.target.checked })} /><span>Usable at this date only</span></label>
+        <label className={styles.checkRow}><input type="checkbox" checked={filters.usableOnly} onChange={event => set({ usableOnly: event.target.checked })} /><span>Only those usable for this valuation date</span></label>
       </fieldset>
-      <fieldset><legend>Radius from subject</legend>
+      <fieldset><legend>Distance from your home</legend>
         <div className={styles.chipGroup}>{([null, 2, 5, 10, 20] as const).map(radius => <button key={String(radius)} type="button" aria-pressed={filters.radius === radius} onClick={() => set({ radius })}>{radius === null ? "Any" : `${radius} km`}</button>)}</div>
       </fieldset>
       <fieldset disabled={!subjectTier}><legend>Neighbourhood class</legend>
@@ -138,10 +138,10 @@ function EvidenceColumns({ subject, items, analyses, selected, onToggle, onDetai
   const first = analyses.get(items[0].id)!;
   const subjectValue = (id: string) => factor(first, id).subjectValue;
   const rows: Row[] = [
-    { section: "Value", label: "Price", subject: <span className={styles.factValue}><strong>To be valued</strong></span>, cell: item => <span className={styles.priceCell}><strong>{money(item.price)}</strong><small>{item.kind === "asking" ? item.priceDate ? `Asking · ${formatRecordDate(item.priceDate)}` : "Asking · current listing" : `Sold · ${item.priceDate ? formatRecordDate(item.priceDate) : "date not recorded"}`}</small></span> },
-    { label: "Adjusted to subject", subject: <span className={styles.muted}>—</span>, cell: (_, analysis) => <span className={styles.priceCell}><strong>{money(analysis.adjustedPrice)}</strong><small><Pct value={analysis.netPct} /> net · {analysis.grossPct}% gross</small></span> },
+    { section: "Value", label: "Price", subject: <span className={styles.factValue}><strong>Being valued</strong></span>, cell: item => <span className={styles.priceCell}><strong>{money(item.price)}</strong><small>{item.kind === "asking" ? item.priceDate ? `Asking · ${formatRecordDate(item.priceDate)}` : "Asking · current listing" : `Sold · ${item.priceDate ? formatRecordDate(item.priceDate) : "date not recorded"}`}</small></span> },
+    { label: "Adjusted to match your home", subject: <span className={styles.muted}>—</span>, cell: (_, analysis) => <span className={styles.priceCell}><strong>{money(analysis.adjustedPrice)}</strong><small title="Net: the overall change to the price. Gross: the total size of all adjustments, ignoring direction. The lower it is, the closer the match."><Pct value={analysis.netPct} /> net · {analysis.grossPct}% gross</small></span> },
     { label: "Comparability", subject: <span className={styles.muted}>—</span>, cell: (_, analysis) => <ComparabilityMeter value={analysis.comparability} /> },
-    { section: "Location", label: "Neighbourhood", subject: <span className={styles.factValue}><TierBadge localityId={subject.localityId} />{getLocality(subject.localityId)?.name ?? "Unmapped"}</span>, cell: (item, analysis) => <span className={styles.factValue}><TierBadge localityId={item.localityId} />{getLocality(item.localityId)?.name ?? "Unmapped"}{factor(analysis, "tier").pct !== 0 && <Pct value={factor(analysis, "tier").pct} quiet />}</span> },
+    { section: "Location", label: "Neighbourhood", subject: <span className={styles.factValue}><TierBadge localityId={subject.localityId} />{getLocality(subject.localityId)?.name ?? "Neighbourhood not set"}</span>, cell: (item, analysis) => <span className={styles.factValue}><TierBadge localityId={item.localityId} />{getLocality(item.localityId)?.name ?? "Neighbourhood not recognised"}{factor(analysis, "tier").pct !== 0 && <Pct value={factor(analysis, "tier").pct} quiet />}</span> },
     { label: "Distance to CBD / Airport City", subject: subjectValue("access"), cell: (_, analysis) => <FactorCell analysis={analysis} id="access" /> },
     { label: "Flood exposure", subject: subjectValue("flood"), cell: (_, analysis) => <FactorCell analysis={analysis} id="flood" /> },
     { section: "Specifications", label: "Property type", subject: subjectValue("form"), cell: (_, analysis) => <FactorCell analysis={analysis} id="form" /> },
@@ -154,7 +154,7 @@ function EvidenceColumns({ subject, items, analyses, selected, onToggle, onDetai
     { section: "Tenure", label: "Tenure", subject: subjectValue("lease"), cell: (_, analysis) => <FactorCell analysis={analysis} id="lease" /> },
     { label: "Title documents", subject: subjectValue("title"), cell: (_, analysis) => <FactorCell analysis={analysis} id="title" /> },
     { section: "Facilities", label: "Facilities & amenities", subject: <Amenities property={subject} />, cell: item => <Amenities property={item} /> },
-    { label: "Agent / source", subject: <span className={styles.muted}>{subject.source}</span>, cell: item => <span className={styles.sourceCell}>{item.agent ?? item.source}<small>{item.verified ? "Verified" : item.kind === "asking" ? "Advertised" : "Not independently verified"}</small></span> },
+    { label: "Listed by / source", subject: <span className={styles.muted}>{subject.source}</span>, cell: item => <span className={styles.sourceCell}>{item.agent ?? item.source}<small>{item.verified ? "Verified" : item.kind === "asking" ? "As advertised" : "Reported, not independently verified"}</small></span> },
   ];
 
   return (
@@ -189,7 +189,7 @@ function ColumnHead({ property, analysis, label, selected = false, onToggle, onP
       <div className={styles.columnTitle}>
         <span className={styles.columnKicker}>{label ?? <EvidenceBadge kind={property.kind} />}</span>
         <span className={styles.columnAddress}>{property.address}</span>
-        <span className={styles.columnMeta}><MapPin aria-hidden />{analysis ? distanceText(analysis.distanceKm, analysis.sameLocality) : locality?.name ?? "Unmapped"}{property.digitalAddress && !analysis ? ` · ${property.digitalAddress}` : ""}</span>
+        <span className={styles.columnMeta}><MapPin aria-hidden />{analysis ? distanceText(analysis.distanceKm, analysis.sameLocality) : locality?.name ?? "Area unknown"}{property.digitalAddress && !analysis ? ` · ${property.digitalAddress}` : ""}</span>
       </div>
       {cover ? <button type="button" className={styles.columnPhoto} onClick={onPhotos} aria-label={`View photographs of ${property.address}`}>
         <Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 767px) 58vw, 252px" quality={90} loading={analysis ? "lazy" : "eager"} unoptimized={cover.src.startsWith("blob:")} />
@@ -198,7 +198,7 @@ function ColumnHead({ property, analysis, label, selected = false, onToggle, onP
       {analysis && !analysis.usable && <p className={styles.blocked}><Lock aria-hidden />{analysis.blockers[0]}</p>}
       <div className={styles.columnActions}>
         <button type="button" className={styles.menuButton} onClick={onDetails}>Details<ChevronDown aria-hidden /></button>
-        {onToggle && <button type="button" className={styles.basketButton} data-selected={selected || undefined} disabled={!selected && !analysis?.usable} aria-pressed={selected} aria-label={`${selected ? "Remove" : "Add"} ${property.address} ${selected ? "from" : "to"} basket`} onClick={onToggle}>{selected ? <Check aria-hidden /> : <Plus aria-hidden />}</button>}
+        {onToggle && <button type="button" className={styles.basketButton} data-selected={selected || undefined} disabled={!selected && !analysis?.usable} aria-pressed={selected} aria-label={`${selected ? "Remove" : "Add"} ${property.address} ${selected ? "from" : "to"} shortlist`} onClick={onToggle}>{selected ? <Check aria-hidden /> : <Plus aria-hidden />}</button>}
       </div>
     </div>
   );

@@ -57,7 +57,7 @@ test("filters can be selected, reset and dismissed within the viewport", async (
   if (page.viewportSize()!.width < 768) {
     const trigger = page.getByRole("button", { name: /^Filters/ });
     await trigger.click();
-    const sheet = page.getByRole("dialog", { name: "Property filters" });
+    const sheet = page.getByRole("dialog", { name: "Narrow your search" });
     await expect(sheet).toBeVisible();
     await fitsScreen(page);
     const box = await sheet.boundingBox();
@@ -119,7 +119,7 @@ test("mobile navigation exposes the main sections and reaches the chosen page", 
   const menu = page.getByRole("button", { name: "Open navigation menu" });
   if (page.viewportSize()!.width < 1280) {
     await menu.click();
-    const dialog = page.getByRole("dialog", { name: "Explore UrbanRise" });
+    const dialog = page.getByRole("dialog", { name: "Where to next?" });
     await expect(dialog).toBeVisible();
     await fitsScreen(page);
     await dialog.getByRole("link", { name: "Green Building Hub", exact: true }).click();
@@ -127,7 +127,7 @@ test("mobile navigation exposes the main sections and reaches the chosen page", 
     await expect(menu).not.toBeVisible();
     await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Green Hub", exact: true }).click();
   }
-  await expect(page.getByRole("heading", { name: "Green Building Materials", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Build lighter, live cooler", exact: true })).toBeVisible();
   await fitsScreen(page);
 });
 

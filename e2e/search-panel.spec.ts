@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const cards = (page: Page) => page.locator('main a.group[href^="/property/"]');
-const panel = (page: Page) => page.getByRole("region", { name: "Find a property", exact: true });
+const panel = (page: Page) => page.getByRole("region", { name: "Find a home", exact: true });
 const search = (page: Page) => page.getByRole("combobox", { name: "Search by address or district", exact: true });
 
 async function openSearch(page: Page) {
@@ -19,7 +19,7 @@ test("selected property filters can be removed directly from the search panel", 
   expect(total).toBeGreaterThan(0);
   if (page.viewportSize()!.width < 768) {
     await page.getByRole("button", { name: /^Filters/ }).click();
-    const sheet = page.getByRole("dialog", { name: "Property filters" });
+    const sheet = page.getByRole("dialog", { name: "Narrow your search" });
     await sheet.getByRole("button", { name: "Apartment", exact: true }).click();
     await sheet.getByRole("button", { name: /^Show \d+ propert/ }).click();
   } else {
@@ -33,7 +33,7 @@ test("selected property filters can be removed directly from the search panel", 
   await expect(page.getByRole("group", { name: "Applied filters", exact: true })).not.toBeVisible();
 });
 
-test("neighbourhood shortcuts, View All, search and reset stay in sync", async ({ page }) => {
+test("neighbourhood shortcuts, All homes, search and reset stay in sync", async ({ page }) => {
   await openSearch(page);
   const total = await cards(page).count();
   const location = page.getByLabel("Quick browse locations").getByRole("button").first();
@@ -43,13 +43,13 @@ test("neighbourhood shortcuts, View All, search and reset stay in sync", async (
   await expect(location).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: `Remove Location filter: ${address}`, exact: true }).click();
   await expect(cards(page)).toHaveCount(total);
-  await page.getByRole("button", { name: "View All", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Filtered", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "All homes", exact: true }).click();
+  await expect(page.getByRole("button", { name: "All homes", exact: true })).toHaveAttribute("aria-pressed", "true");
   await search(page).fill("Adabraka");
   await page.getByRole("button", { name: "Search properties", exact: true }).click();
   await expect(page.getByRole("listbox")).not.toBeVisible();
   expect(await cards(page).count()).toBeLessThan(total);
-  await expect(page.getByRole("button", { name: "View All", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "All homes", exact: true })).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: /^Reset/ }).click();
   await expect(search(page)).toHaveValue("");
   await expect(cards(page)).toHaveCount(total);

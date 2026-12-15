@@ -48,7 +48,7 @@ export function ProfessionalsWorkspace({
 
   return (
     <div className={styles.workspace}>
-      <CollectionPanel eyebrow="THE URBANRISE NETWORK" title={<>Find a <em>Professional</em></>} description={<>Connect with surveyors, valuers, lawyers, architects and engineers.</>} count={results.length} countLabel="professionals">
+      <CollectionPanel eyebrow="Estate professionals" title={<>The people behind a <em>good deal</em></>} description={<>Surveyors and valuers, estate agents, property lawyers, architects, structural engineers, quantity surveyors, property managers and mortgage consultants. Call or email them directly.</>} count={results.length} countLabel="professionals" singularLabel="professional" countSuffix="ready to help" sectionLabel="Estate professionals">
         <div className={styles.controls}>
           <CollectionSearch label="Search professionals" placeholder="Name, firm or specialism…" value={q} onChange={setQ} />
           <label className={styles.verified}>
@@ -67,7 +67,7 @@ export function ProfessionalsWorkspace({
 
       {results.length === 0 ? (
         <p className={styles.empty}>
-          No professionals match these filters.
+          No professionals match these filters. Try another discipline, or press Reset to see everyone.
         </p>
       ) : (
         <ul className={"grid " + styles.grid}>
@@ -122,17 +122,17 @@ export function ProfessionalsWorkspace({
                     {p.verified && (
                       <span
                         className={"registration-badge " + styles.registration}
-                        title="Registration confirmed with the professional body"
+                        title="Registration with the professional body is stated in the record supplied to us. Please confirm it with the body before you engage them."
                       >
                         <ShieldCheck className="size-3.5" aria-hidden />
                         Registered
                       </span>
                     )}
                     {p.membership?.provenance === "supplied-document" && (
-                      <span className={styles.registration} title="Membership status transcribed from the supplied record; not independently verified by UrbanRise.">
+                      <span className={styles.registration} title="Membership status as shown in the record supplied to us. Please confirm it with the professional body.">
                         <FileBadge className="size-3.5 shrink-0" aria-hidden />
                         {p.membership.status}
-                        <span className="sr-only">. Status supplied; not independently verified by UrbanRise.</span>
+                        <span className="sr-only">. Status as supplied. Please confirm with the professional body.</span>
                       </span>
                     )}
                   </div>

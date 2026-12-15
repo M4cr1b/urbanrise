@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MODULES } from "@/lib/site";
 import { GreenHubWorkspace } from "@/components/workbench/GreenHubWorkspace";
 import { getMaterials } from "@/lib/data";
 
@@ -12,7 +13,8 @@ import { getMaterials } from "@/lib/data";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Green Building Hub",
+  title: MODULES.greenHub.name,
+  description: MODULES.greenHub.description,
 };
 
 export default async function GreenHubPage() {

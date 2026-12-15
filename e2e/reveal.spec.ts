@@ -83,9 +83,9 @@ test.describe("portal reveal", () => {
     // By the end the panel behind the portal is fully revealed and legible.
     await scrubTo(page, 1);
     await expect(
-      page.getByRole("heading", { name: /property information, finally/i }),
+      page.getByRole("heading", { name: /property market, finally in plain sight/i }),
     ).toBeInViewport();
-    await expect(page.getByRole("link", { name: /Verified listings/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Homes for sale.*Adenta to Cantonments/i })).toBeVisible();
   });
 
   test("no horizontal overflow at any point of the reveal", async ({ page }) => {
@@ -119,7 +119,7 @@ test.describe("reduced motion", () => {
       page.getByRole("heading", { name: /Live well\. Build green/i }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: /property information, finally/i }),
+      page.getByRole("heading", { name: /property market, finally in plain sight/i }),
     ).toBeVisible();
   });
 });

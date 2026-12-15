@@ -9,11 +9,14 @@ import {
   Leaf,
   LineChart,
   Ruler,
+  Scale,
   ShieldCheck,
   Sun,
   Users,
+  Wind,
 } from "lucide-react";
 import { EcoBadge } from "@/components/ui/Badges";
+import { MODULES, SITE, SUPPORT_MAILTO } from "@/lib/site";
 import { formatCedi, formatCediCompact, formatSqm } from "@/lib/format";
 import type { Property, NationalStats } from "@/lib/types";
 
@@ -31,12 +34,13 @@ export function HeroCopy({ children }: { children?: React.ReactNode }) {
         <span className="hero-phrase">Buy smart.</span>
       </h1>
       <p className="hero-description mb-5 text-on-surface-variant md:mb-6">
-        Discover Ghana&apos;s most trusted, verified, and eco-rated homes.
-        Sustainable living starts with better data.
+        Homes for sale across Greater Accra, the prices behind every
+        neighbourhood, and the people who can help you close, gathered in
+        one calm, honest place.
       </p>
       <div className="hero-trust mb-6 flex items-center gap-2 text-on-surface-variant">
         <ShieldCheck className="size-4 shrink-0 text-secondary" aria-hidden />
-        Every listing verified by GhIS-registered surveyors.
+        Asking prices are clearly labelled and never dressed up as sales.
       </div>
       {children}
     </div>
@@ -50,30 +54,32 @@ export function HeroCopy({ children }: { children?: React.ReactNode }) {
    runway ends and the stage unsticks the join is invisible.
    ------------------------------------------------------------------------ */
 
+// Four cards, not five: the panel is pinned inside a 100vh stage and has to fit
+// a phone without scrolling. The Green Building Hub has its own section below.
 const PILLARS = [
   {
-    icon: ShieldCheck,
-    title: "Verified listings",
-    body: "Every record checked against Lands Commission title and signed off by a GhIS-registered surveyor.",
-    href: "/search",
+    icon: Compass,
+    title: "Homes for sale",
+    body: "Houses, apartments, villas and compound houses from Adenta to Cantonments, with every agent's asking price, tenure and contact laid out plainly.",
+    href: MODULES.search.href,
   },
   {
     icon: LineChart,
-    title: "Market intelligence",
-    body: "Median prices, cedi per square metre and year-on-year movement for every locality.",
-    href: "/market",
+    title: "Neighbourhood prices",
+    body: "Typical asking prices, price ranges and cedi per square metre for each neighbourhood, so you know what fair looks like before you negotiate.",
+    href: MODULES.market.href,
+  },
+  {
+    icon: Scale,
+    title: "Valuation studio",
+    body: "Set a home beside comparable listings and reported sales, weigh every difference, and download an indicative valuation report.",
+    href: MODULES.valuation.href,
   },
   {
     icon: Users,
     title: "Estate professionals",
-    body: "Valuers, lawyers, architects and engineers — the whole transaction chain in one directory.",
-    href: "/professionals",
-  },
-  {
-    icon: Leaf,
-    title: "Green building hub",
-    body: "Certified sustainable materials and suppliers, with the carbon saving against conventional stated.",
-    href: "/green-hub",
+    body: "Valuers, agents, lawyers, architects, engineers and mortgage consultants. Everyone the deal needs, from viewing to title, in one directory.",
+    href: MODULES.professionals.href,
   },
 ];
 
@@ -88,14 +94,15 @@ export function PortalPanel() {
     <section className="topo-bg flex h-full items-center bg-surface md:overflow-hidden">
       <div className="mx-auto w-full max-w-container-max px-margin-mobile py-8 md:px-margin-desktop md:py-12">
         <p className="section-kicker">
-          One platform, the whole market
+          One platform, the whole journey
         </p>
         <h2 className="section-title mb-3 max-w-3xl font-headline text-headline-lg text-primary md:mb-4 md:text-headline-xl">
-          Ghana&apos;s property information, finally in one place.
+          Greater Accra&apos;s property market, finally in plain sight.
         </h2>
         <p className="mb-6 max-w-2xl text-body-md text-on-surface-variant md:mb-10 md:text-body-lg">
-          Listings, comparable evidence, professional services and sustainable
-          building resources — consolidated, verified and open.
+          No more chasing listings across agencies, portals and WhatsApp
+          groups. Search, compare, value and find the right people, with
+          every source clearly labelled.
         </p>
 
         <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 md:gap-4 lg:grid-cols-4">
@@ -136,10 +143,10 @@ export function StatsBand({ stats }: { stats: NationalStats }) {
       <div className="mx-auto flex max-w-container-max flex-wrap items-center justify-between gap-4 px-margin-mobile font-data text-data-sm text-on-surface md:px-margin-desktop [&>div]:flex-wrap">
         <div className="flex items-center gap-2">
           <Compass className="size-4 text-primary" aria-hidden />
-          {stats.verifiedListings.toLocaleString("en-GH")} verified listings
+          {stats.listingCount.toLocaleString("en-GH")} homes listed
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-on-surface-variant">Median · Greater Accra</span>
+          <span className="text-on-surface-variant">Typical asking price · Greater Accra</span>
           <span className="font-semibold">
             {formatCediCompact(stats.medianGreaterAccra)}
           </span>
@@ -218,7 +225,7 @@ export function FeaturedHomes({ properties }: { properties: Property[] }) {
     <section className="mx-auto max-w-container-max px-margin-mobile py-section-gap md:px-margin-desktop">
       <div className="section-heading mb-6 flex flex-wrap justify-between gap-3 md:mb-10">
         <div>
-          <p className="section-kicker">Places with possibility</p>
+          <p className="section-kicker">On the market now</p>
           <h2 className="section-title font-headline text-headline-lg text-primary">
             Featured homes
           </h2>
@@ -254,10 +261,10 @@ export function GreenHubTeaser() {
             Green Building Hub
           </h2>
           <p className="mb-8 text-body-lg text-on-surface-variant">
-            Access our directory of certified sustainable materials, local
-            suppliers, and green construction professionals. Build smarter,
-            reduce your carbon footprint, and increase your property&apos;s
-            long-term value.
+            Building or renovating? Compare lower-carbon blocks, roofing,
+            insulation, solar and water systems, see roughly how much carbon
+            each one saves and what it costs, then call the Greater Accra
+            suppliers who stock it.
           </p>
           <Link
             href="/green-hub"
@@ -269,12 +276,12 @@ export function GreenHubTeaser() {
         </div>
         <div className="grid min-w-0 grid-cols-1 gap-4 min-[400px]:grid-cols-2">
           <div className="surface-panel min-w-0 p-5 md:p-6">
-            <Compass className="mb-4 size-8 text-tertiary-container" aria-hidden />
+            <Wind className="mb-4 size-8 text-tertiary-container" aria-hidden />
             <h3 className="mb-2 font-headline text-headline-md text-primary">
-              Architects
+              Cooler interiors
             </h3>
             <p className="font-data text-data-sm text-on-surface-variant">
-              Find EDGE-certified design professionals.
+              Insulation and roofing that keep the Accra heat outside.
             </p>
           </div>
           <div className="surface-panel min-w-0 p-5 min-[400px]:mt-8 md:p-6">
@@ -283,7 +290,7 @@ export function GreenHubTeaser() {
               Energy
             </h3>
             <p className="font-data text-data-sm text-on-surface-variant">
-              Solar and renewable power suppliers.
+              Solar panels and battery backup for life beyond dumsor.
             </p>
           </div>
         </div>
@@ -298,26 +305,27 @@ export function GreenHubTeaser() {
 
 const FOOTER_COLUMNS = [
   {
-    heading: "Property",
+    heading: "Explore",
     links: [
-      { href: "/search", label: "Buy" },
-      { href: "/search?intent=rent", label: "Rent" },
-      { href: "/search?intent=new", label: "New Developments" },
-    ],
-  },
-  {
-    heading: "Insights",
-    links: [
-      { href: "/market", label: "Market Intelligence" },
-      { href: "/comparables", label: "Comparables & Valuation" },
-      { href: "/green-hub", label: "Green Building Hub" },
+      { href: MODULES.search.href, label: "Homes for sale" },
+      { href: MODULES.market.href, label: MODULES.market.name },
+      { href: MODULES.valuation.href, label: MODULES.valuation.name },
     ],
   },
   {
     heading: "Connect",
     links: [
-      { href: "/professionals", label: "Find a Professional" },
-      { href: "/professionals", label: "Contact Us" },
+      { href: MODULES.professionals.href, label: MODULES.professionals.name },
+      { href: MODULES.greenHub.href, label: MODULES.greenHub.name },
+      { href: SUPPORT_MAILTO, label: "Email us" },
+    ],
+  },
+  {
+    heading: "UrbanRise",
+    links: [
+      { href: "/about", label: "About us" },
+      { href: "/help", label: "Help & FAQ" },
+      { href: "/legal", label: "Terms & privacy" },
     ],
   },
 ];
@@ -332,12 +340,16 @@ export function SiteFooter() {
             UrbanRise
           </div>
           <p className="mt-4 max-w-sm text-body-md text-on-surface-variant">
-            Sustainable Urban Development.
-            <br />
-            Empowering smarter property decisions in Ghana.
+            Clearer property decisions for Greater Accra: honest prices,
+            local evidence and greener ways to build.
+          </p>
+          <p className="max-w-sm font-data text-data-sm text-on-surface-variant">
+            <a href={SUPPORT_MAILTO} className="hover:text-primary hover:underline">{SITE.email}</a>
+            {" · "}
+            <a href={`tel:${SITE.phone}`} className="hover:text-primary hover:underline">{SITE.phoneDisplay}</a>
           </p>
           <p className="mt-8 font-data text-data-sm text-on-surface-variant">
-            © 2026 UrbanRise Ghana. Sustainable Urban Development.
+            © 2026 {SITE.fullName}. Listings are advertisements by their agents.
           </p>
         </div>
 
@@ -347,16 +359,18 @@ export function SiteFooter() {
               {col.heading}
             </h4>
             <ul className="flex flex-col gap-3">
-              {col.links.map((l) => (
-                <li key={l.label}>
-                  <Link
-                    href={l.href}
-                    className="inline-flex min-h-11 items-center text-body-md text-on-surface-variant transition-colors hover:text-primary hover:underline hover:decoration-secondary"
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
+              {col.links.map((l) => {
+                const className = "inline-flex min-h-11 items-center text-body-md text-on-surface-variant transition-colors hover:text-primary hover:underline hover:decoration-secondary";
+                return (
+                  <li key={l.label}>
+                    {l.href.startsWith("mailto:") ? (
+                      <a href={l.href} className={className}>{l.label}</a>
+                    ) : (
+                      <Link href={l.href} className={className}>{l.label}</Link>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}

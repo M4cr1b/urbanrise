@@ -195,6 +195,6 @@
     assert.equal(parseStage("basket"), "shortlist");
     assert.equal(parseStage("analysis"), "analysis");
     assert.equal(parseStage("evil"), null);
-    assert.deepEqual(Object.values(STAGE_TITLES), ["Comparables", "Basket", "Analysis", "Rationale", "Valuation", "Report"]);
+    assert.deepEqual(Object.values(STAGE_TITLES), ["Compare", "Shortlist", "Adjust", "Explain", "Value", "Report"]);
   });
 })();

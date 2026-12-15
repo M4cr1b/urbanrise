@@ -25,7 +25,7 @@ test("professionals search, discipline and registration filters reset together",
   await expect(page.getByRole("checkbox", { name: "Registered only" })).not.toBeChecked();
   await page.getByRole("textbox", { name: "Search professionals", exact: true }).fill("no-such-professional-999");
   await expect(cards(page)).toHaveCount(0);
-  await expect(page.getByText("No professionals match these filters.")).toBeVisible();
+  await expect(page.getByText(/^No professionals match these filters./)).toBeVisible();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect(cards(page)).toHaveCount(total);
 });

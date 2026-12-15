@@ -37,7 +37,7 @@ export function AnalysisStage({ pool, subjectPhotos, onComparePhotos, draft, res
     update({ overrides });
   }
 
-  if (!rows.length) return <section className={styles.panel}><div className={styles.emptyBoard}><CircleAlert aria-hidden /><h3>No evidence to analyse</h3><p>Add at least three comparables to your basket first.</p></div></section>;
+  if (!rows.length) return <section className={styles.panel}><div className={styles.emptyBoard}><CircleAlert aria-hidden /><h3>Nothing to weigh up yet</h3><p>Shortlist at least three comparables first, and their adjustments will appear here.</p></div></section>;
 
   const selectedRow = cell ? rows.find(row => row.id === cell.compId) : undefined;
   const selectedFactor = selectedRow?.factors.find(entry => entry.id === cell?.factorId);
@@ -45,30 +45,30 @@ export function AnalysisStage({ pool, subjectPhotos, onComparePhotos, draft, res
 
   return (
     <div className={styles.analysis}>
-      <section className={styles.summaryGrid} aria-label="Valuation indication">
+      <section className={styles.summaryGrid} aria-label="Suggested value">
         <div className={styles.heroCard}>
-          <span className={styles.eyebrow}>Indicated market value</span>
+          <span className={styles.eyebrow}>Suggested market value</span>
           <strong className={styles.heroValue}>{money(result.rounded)}</strong>
           <span className={styles.muted}>Range {compactMoney(result.rangeLow)} – {compactMoney(result.rangeHigh)}{result.perSqm ? ` · ₵${result.perSqm.toLocaleString("en-GH")}/sqm` : ""}</span>
         </div>
-        <div className={styles.statCard}><span className={styles.eyebrow}>Confidence</span><ConfidenceBadge confidence={result.confidence} /><span className={styles.muted}>{result.dispersionPct === null ? "Needs two or more comparables" : `Adjusted prices spread ${result.dispersionPct.toFixed(1)}%`}</span></div>
-        <div className={styles.statCard}><span className={styles.eyebrow}>Evidence</span><strong>{result.usableCount} usable</strong><span className={styles.muted}>{result.saleCount} reported sale{result.saleCount === 1 ? "" : "s"} · {result.usableCount - result.saleCount} asking</span></div>
-        <div className={styles.statCard}><span className={styles.eyebrow}>Median adjusted</span><strong>{compactMoney(result.median)}</strong><span className={styles.muted}>{compactMoney(result.low)} – {compactMoney(result.high)}</span></div>
+        <div className={styles.statCard}><span className={styles.eyebrow}>Confidence</span><ConfidenceBadge confidence={result.confidence} /><span className={styles.muted}>{result.dispersionPct === null ? "Needs at least two comparables" : `Adjusted prices sit within ${result.dispersionPct.toFixed(1)}% of each other`}</span></div>
+        <div className={styles.statCard}><span className={styles.eyebrow}>Evidence</span><strong>{result.usableCount} comparable{result.usableCount === 1 ? "" : "s"}</strong><span className={styles.muted}>{result.saleCount} reported sale{result.saleCount === 1 ? "" : "s"} · {result.usableCount - result.saleCount} asking price{result.usableCount - result.saleCount === 1 ? "" : "s"}</span></div>
+        <div className={styles.statCard}><span className={styles.eyebrow}>Middle adjusted price</span><strong>{compactMoney(result.median)}</strong><span className={styles.muted}>{compactMoney(result.low)} – {compactMoney(result.high)}</span></div>
       </section>
 
       <section className={styles.panel} aria-labelledby="range-heading">
-        <div className={styles.panelHead}><div><h2 id="range-heading">Price to adjusted value</h2><p className={styles.muted}>Recorded price (hollow) to adjusted price (filled).</p></div></div>
+        <div className={styles.panelHead}><div><h2 id="range-heading">From listed price to like-for-like</h2><p className={styles.muted}>Each line runs from the price a comparable was listed or sold at (hollow dot) to its price once adjusted to match your home (filled dot).</p></div></div>
         <RangeChart rows={usable} result={result} label={id => pool.get(id)?.address ?? id} />
       </section>
 
       <div className={styles.analysisLayout}>
         <section className={styles.panel} aria-labelledby="grid-heading">
           <div className={styles.panelHead}>
-            <div><h2 id="grid-heading">Adjustment grid</h2><p className={styles.muted}>Select any cell to review or change an adjustment.</p></div>
+            <div><h2 id="grid-heading">Adjustments, line by line</h2><p className={styles.muted}>Tap any figure to see why it was suggested, and change it if your knowledge of the area says otherwise.</p></div>
             <div className={styles.panelActions}>
-              <label className={styles.switchRow}><input type="checkbox" checked={onlyActive} onChange={event => setOnlyActive(event.target.checked)} /><span>Only rows with adjustments</span></label>
+              <label className={styles.switchRow}><input type="checkbox" checked={onlyActive} onChange={event => setOnlyActive(event.target.checked)} /><span>Hide rows with no adjustment</span></label>
               <button type="button" className={styles.secondaryButton} onClick={() => setAssumptionsOpen(true)}><SlidersHorizontal aria-hidden />Market settings</button>
-              {Object.keys(draft.overrides).length > 0 && <button type="button" className={styles.textButton} onClick={() => update({ overrides: {}, overrideNotes: {} })}><RotateCcw aria-hidden />Clear overrides</button>}
+              {Object.keys(draft.overrides).length > 0 && <button type="button" className={styles.textButton} onClick={() => update({ overrides: {}, overrideNotes: {} })}><RotateCcw aria-hidden />Undo my changes</button>}
             </div>
           </div>
           <div className={styles.gridScroller} role="region" aria-label="Adjustment grid" tabIndex={0}>
@@ -95,8 +95,8 @@ export function AnalysisStage({ pool, subjectPhotos, onComparePhotos, draft, res
                 </tbody>;
               })}
               <tfoot>
-                <tr><th scope="row">Net adjustment</th>{rows.map(row => <td key={row.id}><Pct value={row.netPct} /></td>)}</tr>
-                <tr><th scope="row">Gross adjustment</th>{rows.map(row => <td key={row.id} data-warn={row.grossPct > 25 || undefined}>{row.grossPct}%</td>)}</tr>
+                <tr><th scope="row" title="The overall change to the comparable’s price.">Net adjustment</th>{rows.map(row => <td key={row.id}><Pct value={row.netPct} /></td>)}</tr>
+                <tr><th scope="row" title="The total size of all adjustments, ignoring direction. The lower it is, the closer the match.">Gross adjustment</th>{rows.map(row => <td key={row.id} data-warn={row.grossPct > 25 || undefined}>{row.grossPct}%</td>)}</tr>
                 <tr className={styles.adjustedRow}><th scope="row">Adjusted price</th>{rows.map(row => <td key={row.id}>{row.usable ? money(row.adjustedPrice) : <span className={styles.blocked}>{row.blockers[0]}</span>}</td>)}</tr>
                 <tr><th scope="row">Comparability</th>{rows.map(row => <td key={row.id}><ComparabilityMeter value={row.comparability} compact /></td>)}</tr>
                 <tr><th scope="row">Weight</th>{rows.map(row => <td key={row.id}>{draft.weightMode === "manual" && row.usable
@@ -106,17 +106,17 @@ export function AnalysisStage({ pool, subjectPhotos, onComparePhotos, draft, res
             </table>
           </div>
           <div className={styles.weightBar}>
-            <span className={styles.eyebrow}>Reconcile by</span>
-            <div className={styles.segmented} role="radiogroup" aria-label="Reconciliation weighting">{([["comparability", "Comparability"], ["equal", "Equal weights"], ["manual", "Manual"]] as [WeightMode, string][]).map(([mode, label]) => <button key={mode} type="button" role="radio" aria-checked={draft.weightMode === mode} onClick={() => update({ weightMode: mode })}>{label}</button>)}</div>
-            {draft.weightMode === "manual" && <p className={styles.muted}>Enter weights in the grid.</p>}
+            <span className={styles.eyebrow}>Weight comparables by</span>
+            <div className={styles.segmented} role="radiogroup" aria-label="Reconciliation weighting">{([["comparability", "Closeness of match"], ["equal", "Equally"], ["manual", "My own weights"]] as [WeightMode, string][]).map(([mode, label]) => <button key={mode} type="button" role="radio" aria-checked={draft.weightMode === mode} onClick={() => update({ weightMode: mode })}>{label}</button>)}</div>
+            {draft.weightMode === "manual" && <p className={styles.muted}>Type your weights into the Weight row of the grid.</p>}
           </div>
         </section>
 
-        <aside className={styles.inspectorColumn} aria-label="Inspector">
+        <aside className={styles.inspectorColumn} aria-label="Adjustment details">
           {(!narrow && inspector) || <ChecksPanel result={result} />}
         </aside>
       </div>
-      <MobileSheet open={narrow && !!inspector} onClose={() => setCell(null)} title="Adjustment">{narrow && inspector}</MobileSheet>
+      <MobileSheet open={narrow && !!inspector} onClose={() => setCell(null)} title="Adjustment details">{narrow && inspector}</MobileSheet>
 
       <MobileSheet open={assumptionsOpen} onClose={() => setAssumptionsOpen(false)} title="Market settings">
         <AssumptionsPanel draft={draft} update={update} />
@@ -189,14 +189,14 @@ function Inspector({ row, factorId, property, subjectPhotos, onComparePhotos, dr
     <div className={styles.inspector}>
       <div className={styles.inspectorHead}>
         <div><span className={styles.eyebrow}>{GROUPS.find(group => group.id === entry.group)?.label}</span><h3>{entry.label}</h3><p className={styles.muted}>{property.address}</p></div>
-        <button type="button" className={styles.iconButton} onClick={onClose} aria-label="Close inspector"><X aria-hidden /></button>
+        <button type="button" className={styles.iconButton} onClick={onClose} aria-label="Close adjustment details"><X aria-hidden /></button>
       </div>
       <div className={styles.versus}>
-        <div><span>Subject</span><strong>{entry.subjectValue}</strong></div>
+        <div><span>Your home</span><strong>{entry.subjectValue}</strong></div>
         <div><span>Comparable</span><strong>{entry.comparableValue}</strong></div>
       </div>
       {visual && <div className={styles.visualCheck}>
-        <PhotoThumb photo={subjectPhotos[0]} label="Subject" />
+        <PhotoThumb photo={subjectPhotos[0]} label="Your home" />
         <PhotoThumb photo={property.photos[0]} label="Comparable" />
         <button type="button" className={styles.textButton} onClick={onComparePhotos}><Images aria-hidden />Compare photographs</button>
       </div>}
@@ -209,7 +209,7 @@ function Inspector({ row, factorId, property, subjectPhotos, onComparePhotos, dr
         </span>
       </label>
       {entry.overridden && <button type="button" className={styles.textButton} onClick={() => onOverride(null)}><Undo2 aria-hidden />Use the suggestion ({pctText(entry.suggestedPct)})</button>}
-      {needsNote && <label className={styles.noteField}><span>Why you changed adjustments for this comparable</span><textarea rows={4} maxLength={3000} value={note} onChange={event => onNote(event.target.value)} placeholder="Cite the evidence, e.g. inspection findings or a local agent's confirmation." /><small data-warn={note.trim().length < 20 || undefined}>{note.trim().length < 20 ? `${20 - note.trim().length} more characters needed before export` : "Recorded with your draft"}</small></label>}
+      {needsNote && <label className={styles.noteField}><span>Why did you change this?</span><textarea rows={4} maxLength={3000} value={note} onChange={event => onNote(event.target.value)} placeholder="A sentence is enough, e.g. what you saw on inspection, or what a local agent confirmed." /><small data-warn={note.trim().length < 20 || undefined}>{note.trim().length < 20 ? `A few more words, please. ${20 - note.trim().length} more characters needed before export` : "Thanks, that’s saved with your valuation"}</small></label>}
     </div>
   );
 }
@@ -218,9 +218,9 @@ function ChecksPanel({ result }: { result: StudioResult }) {
   const icon = { pass: <CircleCheck aria-hidden />, warn: <CircleAlert aria-hidden />, fail: <CircleX aria-hidden /> };
   return (
     <div className={styles.checks}>
-      <h3>Evidence checks</h3>
+      <h3>How the evidence holds up</h3>
       <ul>{result.checks.map(check => <li key={check.id} data-status={check.status}>{icon[check.status]}<div><strong>{check.label}</strong><span>{check.detail}</span></div></li>)}</ul>
-      <p className={styles.filterNote}>Select a cell in the grid to inspect or override an adjustment.</p>
+      <p className={styles.filterNote}>Tap any figure in the grid to see the reasoning behind it, or to change it.</p>
     </div>
   );
 }
@@ -232,13 +232,13 @@ function AssumptionsPanel({ draft, update }: { draft: StudioDraft; update: (patc
   return (
     <div className={styles.assumptions}>
       <section>
-        <h3>Market</h3>
-        <NumberRow label="Asking-price discount, prime areas" suffix="%" value={a.askingDiscountPrime} min={0} max={40} step={0.5} onChange={value => set({ askingDiscountPrime: value })} />
-        <NumberRow label="Asking-price discount, other areas" suffix="%" value={a.askingDiscountOther} min={0} max={40} step={0.5} onChange={value => set({ askingDiscountOther: value })} />
-        <NumberRow label="Market movement per month" suffix="%" value={a.monthlyGrowth} min={-5} max={5} step={0.05} onChange={value => set({ monthlyGrowth: value })} />
+        <h3>The market</h3>
+        <NumberRow label="Typical haggle off asking in prime areas" suffix="%" value={a.askingDiscountPrime} min={0} max={40} step={0.5} onChange={value => set({ askingDiscountPrime: value })} />
+        <NumberRow label="Typical haggle off asking in other areas" suffix="%" value={a.askingDiscountOther} min={0} max={40} step={0.5} onChange={value => set({ askingDiscountOther: value })} />
+        <NumberRow label="Price change per month" suffix="%" value={a.monthlyGrowth} min={-5} max={5} step={0.05} onChange={value => set({ monthlyGrowth: value })} />
       </section>
       <section>
-        <h3>Priorities when ranking comparables</h3>
+        <h3>What matters most when matching homes</h3>
         {GROUPS.map(group => <div key={group.id} className={styles.importanceRow}>
           <div><strong>{group.label}</strong><span>{Math.round(a.importance[group.id] / total * 100)}%</span></div>
           <input type="range" min={0} max={60} step={1} value={a.importance[group.id]} onChange={event => set({ importance: { ...a.importance, [group.id]: Number(event.target.value) } })} aria-label={`${group.label} importance`} />

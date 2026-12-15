@@ -10,7 +10,7 @@ import { MobileSheet } from "@/components/ui/MobileSheet";
 import { getLocality } from "@/lib/valuation/studio/localities";
 import { LABELS, analyseComparable, reconcile } from "@/lib/valuation/studio/model";
 import { draftRationale, describeLocation } from "@/lib/valuation/studio/narrative";
-import { STUDIO_STAGES, STAGE_TITLES, type StudioStage } from "@/lib/valuation/studio/stages";
+import { STUDIO_STAGES, STAGE_HEADINGS, STAGE_TITLES, type StudioStage } from "@/lib/valuation/studio/stages";
 import type { ComparableAnalysis, StudioCase, StudioDraft, StudioPhoto, StudioProperty } from "@/lib/valuation/studio/types";
 import { formatRecordDate } from "../valuation-format";
 import { AnalysisStage } from "./AnalysisStage";
@@ -29,7 +29,7 @@ export function StudioWorkspace({ caseId, stage, pool }: { caseId: string; stage
   const { cases, hydrated } = useStudioCases();
   const valuation = cases.find(item => item.id === caseId);
   if (!valuation) {
-    return <div className={styles.page}><div className={styles.emptyBoard}><FileSearch aria-hidden /><h3>{hydrated ? "Valuation not found" : "Opening valuation…"}</h3>{hydrated && <><p>This valuation is not saved in this browser.</p><Link className={styles.primaryButton} href="/comparables">All valuations</Link></>}</div></div>;
+    return <div className={styles.page}><div className={styles.emptyBoard}><FileSearch aria-hidden /><h3>{hydrated ? "We can’t find this valuation" : "Opening your valuation…"}</h3>{hydrated && <><p>Valuations live in the browser they were made in. If you saved a copy, open it from All valuations.</p><Link className={styles.primaryButton} href="/comparables">All valuations</Link></>}</div></div>;
   }
   return <StudioCaseView key={valuation.id} valuation={valuation} stage={stage} pool={pool} />;
 }
@@ -55,11 +55,11 @@ function StudioCaseView({ valuation, stage, pool }: { valuation: StudioCase; sta
 
   const missingNotes = result.rows.filter(row => row.factors.some(entry => entry.overridden) && (draft.overrideNotes[row.id] ?? "").trim().length < 20);
   const requirements: string[] = [];
-  if (result.usableCount < 3) requirements.push("Keep at least three usable comparables in the basket.");
-  if (missingNotes.length) requirements.push(`Explain your changed adjustments for ${missingNotes.map(row => byId.get(row.id)?.address ?? row.id).join("; ")} (at least 20 characters each).`);
+  if (result.usableCount < 3) requirements.push("Shortlist at least three comparables with a usable price.");
+  if (missingNotes.length) requirements.push(`Add a short note (a sentence will do) on why you changed the adjustments for ${missingNotes.map(row => byId.get(row.id)?.address ?? row.id).join("; ")}.`);
   if (!(draft.opinion !== null && draft.opinion > 0 && draft.opinion <= 1e12)) requirements.push("Enter your opinion of market value.");
-  if (draft.rationale.trim().length < 80) requirements.push("Write at least 80 characters of rationale.");
-  if (!draft.acknowledged) requirements.push("Confirm your review.");
+  if (draft.rationale.trim().length < 80) requirements.push("Write a few sentences explaining your reasoning.");
+  if (!draft.acknowledged) requirements.push("Tick the box to confirm you have reviewed the valuation.");
 
   function toggle(id: string) {
     update({ selectedIds: draft.selectedIds.includes(id) ? draft.selectedIds.filter(value => value !== id) : [...draft.selectedIds, id] });
@@ -70,16 +70,16 @@ function StudioCaseView({ valuation, stage, pool }: { valuation: StudioCase; sta
     try {
       const attached = await reportPhotos(valuation.id);
       const response = await fetch("/api/valuation/studio-report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ case: valuation, draft, photos: attached }) });
-      if (!response.ok) { const error = await response.json().catch(() => ({})); throw new Error(error.error ?? "The report could not be prepared."); }
+      if (!response.ok) { const error = await response.json().catch(() => ({})); throw new Error(error.error ?? "We couldn’t prepare the report. Please check the details and try again."); }
       download(await response.blob(), `UrbanRise-valuation-${valuation.id}.pdf`);
-      setNotice("Your valuation report has been downloaded.");
-    } catch (error) { setNotice(error instanceof Error ? error.message : "The report could not be downloaded. Please try again."); }
+      setNotice("Your valuation report is downloaded. Nicely done!");
+    } catch (error) { setNotice(error instanceof Error ? error.message : "The report didn’t download. Please try again."); }
     finally { setBusy(false); }
   }
   async function snapshot() {
     const copy = { schema: "urbanrise.studio.v1", exportedAt: new Date().toISOString(), case: valuation, draft, photos: await workingCopyPhotos(valuation.id) };
     download(new Blob([JSON.stringify(copy)], { type: "application/json" }), `UrbanRise-valuation-${valuation.id}.json`);
-    setNotice("A working copy has been saved. Open it from All valuations on any device.");
+    setNotice("A copy is saved to this device. Open it from All valuations, on this or any other device.");
   }
 
   const index = STUDIO_STAGES.indexOf(stage);
@@ -88,21 +88,21 @@ function StudioCaseView({ valuation, stage, pool }: { valuation: StudioCase; sta
   const previous = STUDIO_STAGES[index - 1];
   const nav = <nav className={styles.stageNav} aria-label="Valuation steps">
     {previous ? <Link className={styles.secondaryButton} href={href(previous)}><ArrowLeft aria-hidden />{STAGE_TITLES[previous]}</Link> : <span />}
-    {stage === "comparables" && <span className={styles.basketSummary}><strong>{draft.selectedIds.length}</strong> in basket{result.rounded !== null && <> · indicating <strong>{money(result.rounded)}</strong></>}</span>}
+    {stage === "comparables" && <span className={styles.basketSummary}><strong>{draft.selectedIds.length}</strong> shortlisted{result.rounded !== null && <> · suggesting <strong>{money(result.rounded)}</strong></>}</span>}
     {next && <Link className={styles.primaryButton} href={href(next)}>{STAGE_TITLES[next]}<ArrowRight aria-hidden /></Link>}
   </nav>;
 
   const locality = getLocality(subject.localityId);
   const detail = panel && "id" in panel ? (panel.id === subject.id ? displaySubject : byId.get(panel.id)) : undefined;
   const detailAnalysis = detail && detail.id !== subject.id ? analyses.get(detail.id) : undefined;
-  const panelTitle = !panel ? "" : panel.kind === "case" ? "Subject & case" : panel.kind === "edit" ? "Edit subject" : panel.kind === "photos" ? "Photographs" : panel.kind === "compare" ? "Compare photographs" : "Property details";
+  const panelTitle = !panel ? "" : panel.kind === "case" ? "The home & brief" : panel.kind === "edit" ? "Edit the home" : panel.kind === "photos" ? "Photographs" : panel.kind === "compare" ? "Compare photographs" : "Property details";
 
   return (
     <div className={styles.page} data-stage={stage}>
       <header className={styles.caseBar}>
         <div className={styles.caseTitle}>
           <Link className={styles.backLink} href="/comparables"><ArrowLeft aria-hidden />All valuations</Link>
-          <h1>{STAGE_TITLES[stage]}</h1>
+          <h1>{STAGE_HEADINGS[stage]}</h1>
           <p className={styles.caseMeta}>
             <span><MapPin aria-hidden />{subject.address}</span>
             {locality && <span><TierBadge localityId={subject.localityId} />{locality.name}</span>}
@@ -112,11 +112,11 @@ function StudioCaseView({ valuation, stage, pool }: { valuation: StudioCase; sta
           </p>
         </div>
         <div className={styles.liveValue} aria-live="polite">
-          <span>Indicated value</span>
+          <span>Suggested value</span>
           <strong>{money(result.rounded)}</strong>
           <ConfidenceBadge confidence={result.confidence} />
         </div>
-        <button type="button" className={styles.secondaryButton} onClick={() => setPanel({ kind: "case" })}><Settings2 aria-hidden />Subject & case</button>
+        <button type="button" className={styles.secondaryButton} onClick={() => setPanel({ kind: "case" })}><Settings2 aria-hidden />The home & brief</button>
       </header>
 
       {notice && <p className={styles.notice} role="status">{notice}</p>}
@@ -146,16 +146,16 @@ function StudioCaseView({ valuation, stage, pool }: { valuation: StudioCase; sta
           </dl>
           <SubjectFacts property={subject} />
           <div className={styles.sheetActions}>
-            <button type="button" className={styles.primaryButton} onClick={() => setPanel({ kind: "edit" })}><Pencil aria-hidden />Edit subject & photographs</button>
-            <button type="button" className={styles.secondaryButton} onClick={() => { resetStudioDraft(valuation.id); setPanel(null); setNotice("The basket, adjustments and notes have been cleared."); }}><RotateCcw aria-hidden />Clear working draft</button>
-            <button type="button" className={styles.dangerButton} onClick={() => { if (window.confirm("Delete this valuation from this browser?")) { void deleteCasePhotos(valuation.id); deleteStudioCase(valuation.id); router.push("/comparables"); } }}><Trash2 aria-hidden />Delete valuation</button>
+            <button type="button" className={styles.primaryButton} onClick={() => setPanel({ kind: "edit" })}><Pencil aria-hidden />Edit the home & photographs</button>
+            <button type="button" className={styles.secondaryButton} onClick={() => { resetStudioDraft(valuation.id); setPanel(null); setNotice("Fresh start! Your shortlist, adjustments and notes have been cleared."); }}><RotateCcw aria-hidden />Start the analysis again</button>
+            <button type="button" className={styles.dangerButton} onClick={() => { if (window.confirm("Delete this valuation? Unless you have saved a copy, it cannot be recovered.")) { void deleteCasePhotos(valuation.id); deleteStudioCase(valuation.id); router.push("/comparables"); } }}><Trash2 aria-hidden />Delete valuation</button>
           </div>
         </div>}
-        {panel?.kind === "edit" && <NewValuationForm existing={valuation} onSaved={() => { setPanel(null); setNotice("Subject details saved."); }} />}
+        {panel?.kind === "edit" && <NewValuationForm existing={valuation} onSaved={() => { setPanel(null); setNotice("Your changes to the home are saved."); }} />}
         {panel?.kind === "photos" && detail && (detail.photos.length ? <div className={styles.gallery}>{detail.photos.map(photo => <figure key={photo.src}>
           {photo.src.startsWith("blob:") ? <img src={photo.src} alt={photo.alt} /> : <Image src={photo.src} alt={photo.alt} width={960} height={720} quality={90} sizes="(max-width: 767px) 92vw, 560px" />}
           {(photo.category || photo.caption) && <figcaption>{[photo.category, photo.caption].filter(Boolean).join(" · ")}</figcaption>}
-        </figure>)}</div> : <p className={styles.muted}>No photographs for this property.</p>)}
+        </figure>)}</div> : <p className={styles.muted}>No photographs were supplied for this property.</p>)}
         {panel?.kind === "compare" && detail && <PhotoCompare subject={subjectPhotos} subjectLabel={subject.address} comparable={detail.photos} comparableLabel={detail.address} />}
         {panel?.kind === "details" && detail && <div className={styles.sheet}>
           <EvidenceBadge kind={detail.kind} />
@@ -163,7 +163,7 @@ function StudioCaseView({ valuation, stage, pool }: { valuation: StudioCase; sta
           <p className={styles.muted}>{describeLocation(detail)}</p>
           {detailAnalysis && <div className={styles.sheetStats}>
             <div><span>{detail.kind === "asking" ? "Asking price" : "Reported price"}</span><strong>{money(detail.price)}</strong></div>
-            <div><span>Adjusted to subject</span><strong>{money(detailAnalysis.adjustedPrice)}</strong><Pct value={detailAnalysis.netPct} /></div>
+            <div><span>Adjusted to match your home</span><strong>{money(detailAnalysis.adjustedPrice)}</strong><Pct value={detailAnalysis.netPct} /></div>
           </div>}
           {detailAnalysis && (detailAnalysis.blockers.length > 0 || detailAnalysis.flags.length > 0) && <ul className={styles.flagList}>{[...detailAnalysis.blockers, ...detailAnalysis.flags].map(flag => <li key={flag}>{flag}</li>)}</ul>}
           <div className={styles.sheetActions}>
@@ -171,7 +171,7 @@ function StudioCaseView({ valuation, stage, pool }: { valuation: StudioCase; sta
             {detail.href && <a className={styles.secondaryButton} href={detail.href} target="_blank" rel="noreferrer"><ExternalLink aria-hidden />View listing</a>}
           </div>
           <SubjectFacts property={detail} />
-          {detailAnalysis && <details className={styles.method} open><summary>Adjustments to the subject</summary>
+          {detailAnalysis && <details className={styles.method} open><summary>How it was adjusted to match your home</summary>
             <ul className={styles.adjustList}>{detailAnalysis.factors.filter(entry => entry.pct !== 0).map(entry => <li key={entry.id}><span>{entry.label}<small>{entry.reason}</small></span><Pct value={entry.pct} /></li>)}</ul>
           </details>}
           {detail.note && <p className={styles.muted}>{detail.note}</p>}

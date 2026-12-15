@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MODULES } from "@/lib/site";
 import { MarketWorkspace } from "@/components/workbench/MarketWorkspace";
 import { getLocalityMarkets } from "@/lib/data";
 
@@ -12,7 +13,8 @@ import { getLocalityMarkets } from "@/lib/data";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Market Intelligence",
+  title: MODULES.market.name,
+  description: MODULES.market.description,
 };
 
 export default async function MarketPage() {

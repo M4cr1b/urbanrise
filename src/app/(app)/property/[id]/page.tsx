@@ -52,7 +52,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const property = await getPropertyById(id);
-  if (!property) return { title: "Property not found" };
+  if (!property) return { title: "Home not found" };
   return {
     title: property.address,
     description: property.summary,
@@ -83,7 +83,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
           className="mb-4 inline-flex min-h-11 items-center gap-2 font-data text-data-sm text-on-surface-variant hover:text-primary transition-colors group sm:mb-8"
         >
           <ArrowLeft className="size-4 group-hover:-translate-x-1 transition-transform" aria-hidden />
-          Back to search
+          Back to all homes
         </Link>
 
         {/* Gallery Section with Enhanced Styling */}
@@ -124,6 +124,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
 
             {/* Price Section */}
             <div className="flex min-w-0 flex-col items-start gap-3 sm:items-end">
+              <div className="text-data-xs font-semibold uppercase tracking-wide text-on-surface-variant">Asking price</div>
               <div className="property-overview-price max-w-full wrap-anywhere text-3xl text-primary sm:text-[2.5rem]">
                 {formatCedi(property.askingPrice)}
               </div>
@@ -167,7 +168,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
       <div className="mb-6 grid min-w-0 gap-4 sm:mb-10 sm:gap-6 lg:grid-cols-3">
         {/* Left Column: Specs & Location */}
         <div className="min-w-0 space-y-4 sm:space-y-6 lg:col-span-2">
-          <Panel icon={<Home className="size-5" />} title="Property Specifications">
+          <Panel icon={<Home className="size-5" />} title="About this home">
             <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
               <Field icon={<Home className="size-4" />} label="Property type" value={property.type} />
               <Field icon={<Sparkles className="size-4" />} label="Style" value={property.style} />
@@ -188,7 +189,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
             </div>
           </Panel>
 
-          <Panel icon={<MapPin className="size-5" />} title="Location Details">
+          <Panel icon={<MapPin className="size-5" />} title="Where it is">
             <Field icon={<MapPin className="size-4" />} label="Address" value={property.address} />
             <Field icon={<MapPin className="size-4" />} label="District" value={property.district} />
             {!IS_SINGLE_REGION && (
@@ -196,7 +197,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
             )}
           </Panel>
 
-          <Panel icon={<Shield className="size-5" />} title="Tenure & Status">
+          <Panel icon={<Shield className="size-5" />} title="Tenure & title (as advertised)">
             <Field icon={<Shield className="size-4" />} label="Tenure" value={property.tenure} />
             {property.remainingLeaseTerm && (
               <Field icon={<Shield className="size-4" />} label="Remaining lease term" value={property.remainingLeaseTerm} />
@@ -210,7 +211,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
           <div className="rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 ring-1 ring-primary/20 backdrop-blur-sm sm:p-6 lg:sticky lg:top-6">
             <div className="flex items-center gap-3 mb-6">
               <Users className="size-6 text-primary" aria-hidden />
-              <h3 className="font-headline text-headline-md text-primary">Agent Contact</h3>
+              <h3 className="font-headline text-headline-md text-primary">Talk to the agent</h3>
             </div>
 
             <div className="space-y-4">
@@ -228,7 +229,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
                   href={`tel:${property.agent.phone.replace(/\s/g, "")}`}
                   className="block rounded-lg bg-gradient-to-r from-primary/80 to-primary/60 hover:from-primary hover:to-primary/80 text-on-primary p-4 transition-all duration-300 hover:shadow-lg hover:shadow-primary/30"
                 >
-                  <p className="text-data-xs text-on-primary/80 uppercase tracking-wide font-semibold mb-2">Primary Phone</p>
+                  <p className="text-data-xs text-on-primary/80 uppercase tracking-wide font-semibold mb-2">Call</p>
                   <div className="flex items-center gap-2">
                     <Phone className="size-5" aria-hidden />
                     <span className="text-body-md font-semibold">{property.agent.phone}</span>
@@ -241,7 +242,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
                   href={`tel:${property.agent.secondaryPhone.replace(/\s/g, "")}`}
                   className="block rounded-lg bg-secondary/60 hover:bg-secondary text-on-secondary p-4 transition-all duration-300 hover:shadow-lg hover:shadow-secondary/30"
                 >
-                  <p className="text-data-xs text-on-secondary/80 uppercase tracking-wide font-semibold mb-2">Alternative Phone</p>
+                  <p className="text-data-xs text-on-secondary/80 uppercase tracking-wide font-semibold mb-2">Or call</p>
                   <div className="flex items-center gap-2">
                     <Phone className="size-5" aria-hidden />
                     <span className="text-body-md font-semibold">{property.agent.secondaryPhone}</span>
@@ -264,7 +265,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
           <div className="flex items-center gap-3 mb-6">
             <Sparkles className="size-6 text-secondary" aria-hidden />
             <h2 className="min-w-0 font-headline text-xl font-semibold text-primary sm:text-headline-lg">
-              Facilities & Amenities
+              Facilities & amenities
             </h2>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -285,7 +286,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
         <div className="flex items-center gap-3 mb-6">
           <Leaf className="size-6 text-tertiary" aria-hidden />
           <h2 className="min-w-0 font-headline text-xl font-semibold text-primary sm:text-headline-lg">
-            Sustainability & Green Features
+            Sustainability & green features
           </h2>
         </div>
 
@@ -294,7 +295,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
             <EcoBadge rating={property.ecoRating} />
             <div>
               <p className="font-data text-data-sm text-on-surface-variant mb-1">
-                Energy & Resource Efficiency Rating
+                Indicative eco rating, based on the features advertised
               </p>
               <p className="font-headline text-headline-sm text-primary font-semibold">
                 Band {property.ecoRating}
